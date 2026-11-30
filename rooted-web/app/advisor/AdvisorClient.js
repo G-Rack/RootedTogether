@@ -11,6 +11,7 @@ import { track as trackSite } from '@/lib/analytics';
 import { trackQuizComplete, trackLead, newEventId, getAttribution } from '@/lib/tracking';
 import { QUESTIONS, needsCare, recommend, whyItFits, pairLine, previewItem, deliverable } from '@/lib/advisor';
 import AdvisorIcon from './AdvisorIcon';
+import BibleBookGuide from './BibleBookGuide';
 import styles from './advisor.module.css';
 
 // rootedtogether.club/advisor: the course guide ("Sales generator"), styled like the app.
@@ -132,6 +133,8 @@ export default function AdvisorClient() {
   const [latest, setLatest] = useState([]);
   const [creatorNames, setCreatorNames] = useState({});
   const headingRef = useRef(null);
+  // The separate "which Bible book fits how I feel" guide.
+  const [bookGuide, setBookGuide] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -351,6 +354,11 @@ export default function AdvisorClient() {
   ) : null);
   const step = isQuestion ? screen : TOTAL;
 
+  // ---------- Bible book guide (feeling -> book) ----------
+  if (bookGuide) {
+    return <BibleBookGuide onExit={() => setBookGuide(false)} onCourses={() => { setBookGuide(false); start(); }} />;
+  }
+
   // ---------- First screen: offers, then the guide ----------
   if (screen === 0) {
     return (
@@ -405,6 +413,15 @@ export default function AdvisorClient() {
             </ul>
             <button type="button" className={styles.primary} onClick={start} disabled={!catalogue}>
               {catalogue ? 'Find my next step' : 'Loading…'}
+            </button>
+          </section>
+
+          <section className={styles.guide} aria-labelledby="book-h" style={{ marginTop: 18 }}>
+            <div className={styles.eyebrow} style={{ margin: 0 }}><AdvisorIcon name="book" size={18} /> Bible guide</div>
+            <h2 id="book-h" className={styles.h2} style={{ fontSize: 26 }}>Which book of the Bible is right for how you feel?</h2>
+            <p className={styles.sub} style={{ margin: '0 0 14px' }}>Tell us how you are feeling today and we will point you to one book, with a verse to begin with. Two quick questions, no account needed.</p>
+            <button type="button" className={`${styles.primary} ${styles.gold}`} onClick={() => { trackSite('advisor_book_started'); setBookGuide(true); }}>
+              Find my Bible book
             </button>
           </section>
 
