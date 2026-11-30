@@ -338,7 +338,6 @@ export default function CreatorStorefrontClient() {
     offerings.length > 0 && { id: 'shop', label: 'Shop' },
     hasReviews && { id: 'reviews', label: 'Reviews' },
     { id: 'about', label: 'About' },
-    creatorIsPro && { id: 'services', label: 'Services' },
   ].filter(Boolean);
 
   const followButton = (small) =>
@@ -707,41 +706,6 @@ export default function CreatorStorefrontClient() {
           </div>
         </div>
       </section>
-
-      {creatorIsPro && (
-        <section id="services" className="sf-reveal" style={{ ...WRAP, paddingTop: 64, scrollMarginTop: 76 }}>
-          <h2 style={H2}>Additional Services</h2>
-          <p style={{ margin: '8px 0 20px', fontSize: 15, color: '#6F5846' }}>
-            {isSelf
-              ? 'Preview: this is how visitors see your Additional Services.'
-              : `Personal requests held between you and ${firstName}, not part of the offerings above.`}
-          </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: 18 }}>
-            {SERVICES.map((service) => (
-              <div key={service.key} className="sf-service">
-                <div style={{ width: 46, height: 46, borderRadius: 14, background: '#F1E4D3', color: 'var(--brown)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {service.icon}
-                </div>
-                <div className="serif" style={{ fontSize: 18, fontWeight: 700 }}>{service.title}</div>
-                <div style={{ fontSize: 14, lineHeight: 1.6, color: '#6F5846', flex: 1 }}>{service.description}</div>
-                {isSelf ? (
-                  <span
-                    className="btn btn-outline btn-small"
-                    title="Visitors see this button linked to a request page — you can't request from yourself"
-                    style={{ alignSelf: 'flex-start', opacity: 0.55, cursor: 'default', pointerEvents: 'none' }}
-                  >
-                    Request
-                  </span>
-                ) : (
-                  <a href={`/creator/${handle}/${service.routeSuffix}`} className="btn btn-primary btn-small" style={{ alignSelf: 'flex-start' }}>
-                    Request
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* Closing call to action, for visitors who are not signed in */}
       {!session && !isSelf && (
