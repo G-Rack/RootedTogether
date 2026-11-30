@@ -37,7 +37,7 @@ export const PRO_JOIN_URL = 'https://buy.stripe.com/5kQ00k8Q0fJLayv4qu0gw05'; //
 // "Continue with Google" / "Continue with Apple" on the sign-up and log-in screens.
 // Leave both false until the provider is switched on in Supabase (Authentication >
 // Sign In / Providers). Flip each one to true once it works there; the buttons then appear.
-export const SOCIAL_LOGIN = { google: false, apple: false };
+export const SOCIAL_LOGIN = { google: true, apple: true };
 
 // The coming-soon lock (see lib/siteGate.js and proxy.js). While this is false, visitors only see
 // the coming-soon page. On launch day change it to true and run `ship`; the whole site opens.
