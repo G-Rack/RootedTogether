@@ -13,8 +13,8 @@ export const FUNCTIONS_URL = `${SUPABASE_URL}/functions/v1`;
 // App store listings. Leave empty until the app is live — the website's
 // download buttons show "Coming soon" while these are blank, and become
 // real links the moment you paste the store URLs in.
-export const APP_STORE_URL = '';
-export const PLAY_STORE_URL = '';
+export const APP_STORE_URL = 'https://apps.apple.com/app/id6824957065';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.rootedtogether.app';
 
 // Set to true once you've dropped the OFFICIAL badge files into
 // public/badges/ (app-store.svg and google-play.png). Until then the

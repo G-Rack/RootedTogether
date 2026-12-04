@@ -2,6 +2,7 @@
 // while the site is locked, so none of the real site is loaded for them.
 // Tapping the logo five times reveals a small box for the secret code (handled in /api/gate).
 
+import { APP_STORE_URL, PLAY_STORE_URL } from './config';
 import { GOOGLE_TAG_ID, GOOGLE_ENABLED, GOOGLE_PRIMARY_ID, googleConfigJs, CONSENT_INIT, PIXELS_INIT, SIGNUP_LABEL, CONSENT_KEY } from './tracking';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,6 +11,10 @@ const INSTAGRAM_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="non
 const TIKTOK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.2v12.6a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V8.5a6.1 6.1 0 1 0 5.2 6.1V8.4a7.6 7.6 0 0 0 4.4 1.4V6.6A4.4 4.4 0 0 1 16.6 2z"/></svg>';
 const IOS_SVG = '<svg width="28" height="32" viewBox="0 0 30 34" fill="none" aria-hidden="true"><rect x="5" y="2" width="20" height="30" rx="4.5" stroke="#fff" stroke-width="2.4"/><path d="M12 6h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 12v10M10.8 18l4.2 4.2 4.2-4.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PLAY_SVG = '<svg width="28" height="32" viewBox="0 0 30 34" fill="none" aria-hidden="true"><path d="M5 3.8v26.4c0 1.4 1.5 2.2 2.7 1.5l20-13.2c1-.7 1-2.2 0-2.9L7.7 2.3C6.5 1.6 5 2.4 5 3.8z" fill="#fff"/></svg>';
+
+const storeBadge = (href, icon, small, big, soon) => href
+  ? `<a class="badge" href="${esc(href)}" target="_blank" rel="noopener">${icon}<div><span>${small}</span><b>${big}</b></div></a>`
+  : `<div class="badge">${icon}<div><span>${soon}</span><b>${big}</b></div></div>`;
 
 // variant 'seeker' (rootedtogether.club): leads with the free daily devotional; the button itself is
 // the consent to receive it. variant 'creator' (joinrootedtogether.club): "Request an invitation",
@@ -110,6 +115,7 @@ h1 .dot{color:var(--gold)}
 .badge{display:flex;align-items:center;gap:12px;padding:11px 20px 11px 16px;border-radius:14px;background:var(--brown);color:#fff;text-align:left;line-height:1.1;box-shadow:0 8px 20px rgba(107,66,38,.22)}
 .badge span{display:block;font-size:12.5px;letter-spacing:.2px;opacity:.9}
 .badge b{display:block;font-size:21px;font-weight:600;letter-spacing:-.3px;margin-top:3px}
+a.badge{text-decoration:none;color:#fff;transition:transform .15s ease}a.badge:hover{transform:translateY(-2px)}a.badge:focus-visible{outline:3px solid #C8923F;outline-offset:3px}
 .notify{margin-top:30px;width:100%;max-width:500px}
 .notify p{margin:0 0 12px;font-size:15px;color:var(--soft)}
 .row{display:flex;gap:8px}
@@ -178,8 +184,8 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
   <p class="verse serif">&ldquo;The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace.&rdquo;<small>Numbers 6:24&ndash;26</small></p>
 
   <div class="badges">
-    <div class="badge">${IOS_SVG}<div><span>Coming soon on the</span><b>App Store</b></div></div>
-    <div class="badge">${PLAY_SVG}<div><span>Coming soon on</span><b>Google Play</b></div></div>
+    ${storeBadge(APP_STORE_URL, IOS_SVG, 'Download on the', 'App Store', 'Coming soon on the')}
+    ${storeBadge(PLAY_STORE_URL, PLAY_SVG, 'Get it on', 'Google Play', 'Coming soon on')}
   </div>
 
   ${socialRow}
