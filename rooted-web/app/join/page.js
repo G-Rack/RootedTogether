@@ -87,7 +87,7 @@ function JoinInner() {
           ))}
         </div>
 
-        <StoreBadges align="center" referrer={code} />
+        <StoreBadges align="center" referrer={code} location="join" />
       </div>
     </div>
   );

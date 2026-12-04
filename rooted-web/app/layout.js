@@ -14,9 +14,9 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 const playfair = Playfair_Display({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-playfair', display: 'swap' });
 
 const SITE_URL = 'https://www.rootedtogether.club'; // rootedtogether.club sends visitors here
-const SITE_TITLE = 'Rooted Together — Marketplace';
+const SITE_TITLE = 'Rooted Together: Faith-based courses, ebooks and guidance';
 const SITE_DESCRIPTION =
-  'Courses, ebooks, printables, audiobooks, templates, routines, and 1:1 calls from Rooted Together Mothers, Pastors, and Spiritual Leaders.';
+  'Courses, ebooks, audiobooks, routines and 1:1 calls from Spiritual Mothers, Pastors and Leaders. Free to join, and free on iPhone and Android.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,10 +33,13 @@ export const metadata = {
     type: 'website',
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+  // Safari on iPhone shows its own "Open in App Store" banner at the top of every page.
+  itunes: { appId: '6824957065' },
+  alternates: { canonical: '/' },
   // Lets Meta (Facebook) confirm that this domain belongs to Rooted Together (Business Settings > Domains).
   verification: {
     other: { 'facebook-domain-verification': 'nyq5gf1l038x2dmriizyoc8vkfvam7' },

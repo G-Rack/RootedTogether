@@ -9,7 +9,14 @@ export const dynamic = 'force-dynamic';
 export async function GET(request) {
   const ua = request.headers.get('user-agent') || '';
   if (/iPhone|iPad|iPod/i.test(ua) && APP_STORE_URL) return NextResponse.redirect(APP_STORE_URL, 302);
-  if (/Android/i.test(ua) && PLAY_STORE_URL) return NextResponse.redirect(PLAY_STORE_URL, 302);
+  if (/Android/i.test(ua) && PLAY_STORE_URL) {
+    // Ad tags on the link (?utm_source=...) ride along as the Play install referrer.
+    const q = new URL(request.url).searchParams;
+    const tags = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
+      .filter((k) => q.get(k)).map((k) => `${k}=${encodeURIComponent(q.get(k).slice(0, 100))}`).join('&');
+    const url = tags ? `${PLAY_STORE_URL}&referrer=${encodeURIComponent(tags)}` : PLAY_STORE_URL;
+    return NextResponse.redirect(url, 302);
+  }
 
   const btn = (href, small, big) =>
     `<a href="${href}" style="display:inline-block;margin:6px;padding:12px 22px;border-radius:12px;background:#6B4226;color:#fff;text-decoration:none;text-align:left;line-height:1.15"><span style="display:block;font-size:12.5px;opacity:.9">${small}</span><b style="display:block;font-size:20px;font-weight:600">${big}</b></a>`;

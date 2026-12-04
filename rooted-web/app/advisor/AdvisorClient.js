@@ -10,6 +10,7 @@ import CoverImage from '@/components/CoverImage';
 import { track as trackSite } from '@/lib/analytics';
 import { trackQuizComplete, trackLead, newEventId, getAttribution } from '@/lib/tracking';
 import { QUESTIONS, needsCare, recommend, whyItFits, pairLine, previewItem, deliverable } from '@/lib/advisor';
+import StoreBadges from '@/components/StoreBadges';
 import AdvisorIcon from './AdvisorIcon';
 import BibleBookGuide from './BibleBookGuide';
 import styles from './advisor.module.css';
@@ -654,6 +655,9 @@ export default function AdvisorClient() {
               )}
               <div className={styles.stack}>
                 <Link href="/" className={styles.secondary}>Browse the marketplace</Link>
+              </div>
+              <div style={{ marginTop: 28, display: 'flex', justifyContent: 'center' }}>
+                <StoreBadges align="center" location="advisor_thanks" label="Take it with you: get the free app" />
               </div>
             </>
           );

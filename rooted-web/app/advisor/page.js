@@ -8,6 +8,8 @@ export const metadata = {
     description: 'Six short questions, one gentle suggestion. Under 90 seconds.',
     type: 'website',
   },
+  twitter: { card: 'summary_large_image', title: 'Find your next step — Rooted Together', description: 'Six short questions, one gentle suggestion. Under 90 seconds.' },
+  alternates: { canonical: '/advisor' },
 };
 
 export default function AdvisorPage() {

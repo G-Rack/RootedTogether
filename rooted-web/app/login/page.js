@@ -156,7 +156,7 @@ function LoginPageInner() {
             A faith-based mentorship community — on the app, and now in the marketplace.
           </div>
           <div style={{ marginTop: 10 }}>
-            <StoreBadges align="center" showLabel={false} />
+            <StoreBadges align="center" showLabel={false} location="login" />
           </div>
         </div>
       </div>

@@ -80,6 +80,9 @@ export default function Header() {
         <div className="desktop-auth-actions" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           {!session && !hideAuthButtons && (
             <>
+              <Link href="/get-app" style={{ fontSize: 14, fontWeight: 600, color: 'var(--brown)' }}>
+                Get the app
+              </Link>
               <Link href="/login" style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>
                 Log In
               </Link>
@@ -176,6 +179,7 @@ export default function Header() {
           {!session ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
               <Link href="/login?tab=signup" onClick={() => setMenuOpen(false)} className="btn btn-primary">Create free account</Link>
+              <Link href="/get-app" onClick={() => setMenuOpen(false)} className="btn btn-outline">Get the free app</Link>
               <Link href="/login" onClick={() => setMenuOpen(false)} className="btn btn-outline">Log In</Link>
               <Link href="/creators" onClick={() => setMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, marginTop: 4, fontSize: 14.5, fontWeight: 600, color: 'var(--brown)' }}>
                 Sell on Rooted Together

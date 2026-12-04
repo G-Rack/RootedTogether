@@ -232,6 +232,14 @@ export function trackLead({ source, contentName = '', eventId = '' }) {
   }
 }
 
+// Someone tapped an App Store or Google Play button. store: 'app_store' | 'google_play' | 'get_app';
+// location: where on the site it was (e.g. 'home_hero', 'footer', 'advisor_thanks', 'join', 'login').
+// Meta gets a custom StoreClick event (build an audience or optimise ads on it); Google gets store_click.
+export function trackStoreClick(store, location = '') {
+  sendMeta('StoreClick', { content_name: store, click_location: location, ...utmParams() }, '', true);
+  if (gtagReady()) window.gtag('event', 'store_click', { store, click_location: location });
+}
+
 // The course-advisor quiz was finished. Counted once per person (per device): Meta Lead with the
 // recommended course, Google quiz_complete (and its Google Ads conversion when a label is set).
 export function trackQuizComplete({ id, title, eventId }) {

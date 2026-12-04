@@ -1,10 +1,13 @@
+'use client';
+
 import { APP_STORE_URL, PLAY_STORE_URL, USE_OFFICIAL_BADGES } from '@/lib/config';
+import { trackStoreClick, getAttribution } from '@/lib/tracking';
 
 // Original store-style download buttons (not the official Apple / Google
 // badge artwork). Before launch, swap in the official badges from Apple's
 // and Google's marketing-resources pages if you want the exact marks.
 // Styles live in globals.css under ".store-badge".
-function Badge({ href, small, soonSmall, big, icon, tone }) {
+function Badge({ href, small, soonSmall, big, icon, tone, onClick }) {
   const live = !!href;
   const inner = (
     <>
@@ -16,7 +19,7 @@ function Badge({ href, small, soonSmall, big, icon, tone }) {
     </>
   );
   return live ? (
-    <a href={href} target="_blank" rel="noreferrer" className={`store-badge${tone === 'onDark' ? ' store-badge-ondark' : ''}`} aria-label={`${small} ${big}`}>
+    <a href={href} target="_blank" rel="noreferrer" onClick={onClick} className={`store-badge${tone === 'onDark' ? ' store-badge-ondark' : ''}`} aria-label={`${small} ${big}`}>
       {inner}
     </a>
   ) : (
@@ -44,11 +47,11 @@ const androidIcon = (
 // Official badge artwork, used when USE_OFFICIAL_BADGES is true. Download the
 // files from Apple's and Google's badge pages and save them as
 // public/badges/app-store.svg and public/badges/google-play.png.
-function OfficialBadge({ href, src, alt, height, trim = 0 }) {
+function OfficialBadge({ href, src, alt, height, trim = 0, onClick }) {
   // eslint-disable-next-line @next/next/no-img-element
   const img = <img src={src} alt={alt} style={{ height, display: 'block', margin: trim }} />;
   return href ? (
-    <a href={href} target="_blank" rel="noreferrer" aria-label={alt} style={{ display: 'inline-flex' }}>
+    <a href={href} target="_blank" rel="noreferrer" onClick={onClick} aria-label={alt} style={{ display: 'inline-flex' }}>
       {img}
     </a>
   ) : (
@@ -67,26 +70,48 @@ function withReferrer(url, referrer) {
   return `${url}${url.includes('?') ? '&' : '?'}referrer=${encodeURIComponent(referrer)}`;
 }
 
-export default function StoreBadges({ align = 'flex-start', tone = 'default', showLabel = true, referrer = '' }) {
+// Click handler: counts the tap, and for Google Play passes the ad tags (utm_*) along as the install
+// referrer so Play Console and the app can tell which ad or post brought the install. An invite code
+// (the `referrer` prop) always wins over ad tags.
+function storeClick(store, location, referrer) {
+  return (e) => {
+    try {
+      trackStoreClick(store, location);
+      if (store === 'google_play' && !referrer) {
+        const a = getAttribution();
+        const tags = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
+          .filter((k) => a[k]).map((k) => `${k}=${encodeURIComponent(a[k])}`).join('&');
+        const href = e.currentTarget.getAttribute('href') || '';
+        if (tags && href && !href.includes('referrer=')) {
+          e.currentTarget.setAttribute('href', `${href}${href.includes('?') ? '&' : '?'}referrer=${encodeURIComponent(tags)}`);
+        }
+      }
+    } catch { /* never block the download */ }
+  };
+}
+
+export default function StoreBadges({ align = 'flex-start', tone = 'default', showLabel = true, referrer = '', location = 'site', label = '' }) {
   const live = !!(APP_STORE_URL || PLAY_STORE_URL);
   const playUrl = withReferrer(PLAY_STORE_URL, referrer);
+  const onApple = storeClick('app_store', location, referrer);
+  const onPlay = storeClick('google_play', location, referrer);
   return (
     <div className="store-badges" style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: align }}>
       {showLabel && (
         <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.8 }}>
-          {live ? 'Get the app on iOS and Android' : 'Launching soon on iOS and Android'}
+          {label || (live ? 'Get the app on iOS and Android' : 'Launching soon on iOS and Android')}
         </div>
       )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', justifyContent: align }}>
         {USE_OFFICIAL_BADGES ? (
           <>
-            <OfficialBadge href={APP_STORE_URL} src="/badges/app-store.svg" alt="Download on the App Store" height={54} />
-            <OfficialBadge href={playUrl} src="/badges/google-play.png" alt="Get it on Google Play" height={80} trim="-13px" />
+            <OfficialBadge href={APP_STORE_URL} src="/badges/app-store.svg" alt="Download on the App Store" height={54} onClick={onApple} />
+            <OfficialBadge href={playUrl} src="/badges/google-play.png" alt="Get it on Google Play" height={80} trim="-13px" onClick={onPlay} />
           </>
         ) : (
           <>
-            <Badge href={APP_STORE_URL} small="Download on the" soonSmall="Coming soon on the" big="App Store" icon={iosIcon} tone={tone} />
-            <Badge href={playUrl} small="Get it on" soonSmall="Coming soon on" big="Google Play" icon={androidIcon} tone={tone} />
+            <Badge href={APP_STORE_URL} small="Download on the" soonSmall="Coming soon on the" big="App Store" icon={iosIcon} tone={tone} onClick={onApple} />
+            <Badge href={playUrl} small="Get it on" soonSmall="Coming soon on" big="Google Play" icon={androidIcon} tone={tone} onClick={onPlay} />
           </>
         )}
       </div>

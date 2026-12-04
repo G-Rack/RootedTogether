@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import OfferingCard from '@/components/OfferingCard';
 import TypeIcon from '@/components/TypeIcon';
+import StoreBadges from '@/components/StoreBadges';
 import { OFFERING_TYPES, BROWSE_TYPES } from '@/lib/offeringTypes';
 import { OFFERING_TYPE_LABELS, initialsFor } from '@/lib/roles';
 import { avatarUrl } from '@/lib/storage';
@@ -113,6 +114,10 @@ export default function SignedOutHome({
                 {t.plural}
               </button>
             ))}
+          </div>
+
+          <div style={{ marginTop: 28 }}>
+            <StoreBadges location="home_hero" label="Get the free app" />
           </div>
         </div>
 
