@@ -82,7 +82,7 @@ export default async function CommunityPublicPage({ params }) {
             </div>
           ) : (
             <p className="muted" style={{ margin: 0, lineHeight: 1.6, fontSize: 14.5 }}>
-              The app is coming soon to the App Store and Google Play. Come back to this page when it is live.
+              The free app is on the App Store and Google Play. Search for Rooted Together, or open rootedtogether.club/get-app on your phone.
             </p>
           )}
           {c.creator_handle ? (

@@ -1,4 +1,5 @@
 import { ADVISOR_TAGS } from './advisorTags';
+import { FUNNELS } from './funnels';
 
 // Rule-based scoring for the course advisor. No AI, no outside calls: the live catalogue comes from
 // the advisor_catalogue() database function and is scored against the visitor's answers here.
@@ -176,13 +177,31 @@ export function recommend(catalogue, a) {
     .map(({ o }) => o)
     .sort((x, y) => Number(y.price_cents) - Number(x.price_cents));
 
+  // "Just looking for now" and "I would like to start small": lead with a free first step (free Lesson 1 or
+  // free Night 1, whichever fits better) instead of a paid course. The paid pick moves down to "Also a good fit".
+  let starter = null;
+  if (a.ready === 'looking' || a.ready === 'small') {
+    const pick = Object.values(FUNNELS)
+      .map((f) => ({ f, o: live.get(f.offeringId) }))
+      .filter((x) => x.o)
+      .map((x) => ({ ...x, s: scoreOffering(x.o, a) }))
+      .sort((x, y) => y.s - x.s)[0];
+    if (pick) {
+      starter = { path: `/${pick.f.slug}`, label: pick.f.slug === 'lesson-1' ? 'Watch Lesson 1 free' : 'Try Night 1 free', kind: pick.f.slug };
+      if (pick.o.id !== lead.id) {
+        const nextAlternates = [lead, ...alternates.filter((o) => o.id !== pick.o.id)].slice(0, 2);
+        return { lead: pick.o, upsell: upsell && upsell.id === pick.o.id ? null : upsell, alternates: nextAlternates, freeStep: null, starter };
+      }
+    }
+  }
+
   // Real specials only: a free Lesson 1 preview, or a free item, as the gentle first step.
   let freeStep = null;
   if (!lead.free_preview && Number(lead.price_cents) > 0) {
     const free = scored.filter(({ o }) => o.id !== lead.id && (o.free_preview || Number(o.price_cents) === 0) && tagsFor(o).who.includes(a.who));
     if (free.length) freeStep = free[0].o;
   }
-  return { lead, upsell, alternates, freeStep };
+  return { lead, upsell, alternates, freeStep, starter };
 }
 
 // Any published item with the free preview switched on, for the thank-you screen.

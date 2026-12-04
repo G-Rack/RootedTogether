@@ -57,7 +57,7 @@ function goTo(id) {
 // clear free door for buyers and a separate door for creators.
 export default function SignedOutHome({
   loading, filter, onFilter, query, setQuery, sort, setSort,
-  offerings, allOfferings, creators, profileByAuthId, marketStats, proIds, testimonials,
+  offerings, allOfferings, creators, profileByAuthId, marketStats, proIds,
 }) {
   const windowCards = (allOfferings || []).slice(0, 3);
 
@@ -277,21 +277,6 @@ export default function SignedOutHome({
         </div>
       </section>
 
-      {/* Testimonials: only real, approved ones */}
-      {testimonials.length > 0 && (
-        <section style={{ ...WRAP, paddingTop: 72 }}>
-          <h2 style={{ ...H2, textAlign: 'center' }}>What people are saying</h2>
-          <div style={{ marginTop: 28, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
-            {testimonials.map((t, i) => (
-              <figure key={i} className="card" style={{ margin: 0, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <blockquote style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, fontStyle: 'italic' }}>{t.quote}</blockquote>
-                <figcaption className="muted" style={{ fontSize: 12.5 }}>— {t.name}{t.who ? `, ${t.who}` : ''}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Two doors */}
       <section aria-labelledby="so-doors" style={{ marginTop: 80, background: '#2E1B10' }}>
         <div style={{ ...WRAP, paddingBlock: 72 }}>
@@ -313,14 +298,14 @@ export default function SignedOutHome({
               </Link>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 'clamp(24px, 3vw, 36px)', borderRadius: 28, background: '#3B2517', border: '1px solid rgba(232,205,168,0.28)', color: '#FBF6EF' }}>
-              <span style={{ alignSelf: 'flex-start', padding: '5px 14px', borderRadius: 999, background: '#C8923F', color: '#2E1B10', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em' }}>FOR CREATORS · COMING SOON</span>
+              <span style={{ alignSelf: 'flex-start', padding: '5px 14px', borderRadius: 999, background: '#C8923F', color: '#2E1B10', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em' }}>FOR CREATORS · OPEN NOW</span>
               <h3 className="serif" style={{ margin: 0, fontWeight: 700, fontSize: 30, lineHeight: 1.15 }}>I want to share what I teach</h3>
               <p style={{ margin: 0, fontSize: 16.5, lineHeight: 1.6, color: '#E8CDA8' }}>
                 Open your own storefront, sell eight kinds of offerings and be paid to your bank through Stripe. Churches and ministries too.
               </p>
-              <Link href="/creators" style={{ marginTop: 8, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, padding: '0 28px', borderRadius: 999, background: '#C8923F', color: '#2E1B10', fontSize: 15, fontWeight: 700 }}>
-                Join the creator waitlist
-              </Link>
+              <a href="https://joinrootedtogether.club" style={{ marginTop: 8, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, padding: '0 28px', borderRadius: 999, background: '#C8923F', color: '#2E1B10', fontSize: 15, fontWeight: 700 }}>
+                Open your storefront
+              </a>
             </div>
           </div>
         </div>

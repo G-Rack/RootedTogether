@@ -24,29 +24,12 @@ function HomePageInner() {
   const [filter, setFilter] = useState(TYPE_FILTERS.includes(searchParams.get('type')) ? searchParams.get('type') : 'all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('newest');
-  const [testimonials, setTestimonials] = useState([]);
 
   // Sidebar and pills both go through here so the address bar follows the filter.
   const selectType = (t) => {
     setFilter(t);
     if (typeof window !== 'undefined') window.history.replaceState(null, '', t === 'all' ? '/' : `/?type=${t}`);
   };
-
-  useEffect(() => {
-    let active = true;
-    supabase
-      .from('testimonials')
-      .select('quote, name, role_label')
-      .eq('status', 'approved')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false })
-      .limit(9)
-      .then(({ data }) => {
-        if (!active || !data || data.length === 0) return;
-        setTestimonials(data.map((t) => ({ quote: `\u201c${t.quote}\u201d`, name: t.name, who: t.role_label })));
-      });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -185,7 +168,6 @@ function HomePageInner() {
       profileByAuthId={profileByAuthId}
       marketStats={marketStats}
       proIds={proIds}
-      testimonials={testimonials}
     />
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 import Link from 'next/link';
 import { useSession } from '@/components/SessionProvider';
 import MarketSidebar from '@/components/MarketSidebar';
@@ -187,7 +188,7 @@ export default function SignedInHome({
 
         <div className="home-legal">
           <span>&copy; {new Date().getFullYear()} Rooted Together, Inc.</span>
-          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/privacy">Privacy Policy</Link> · <CookieSettingsLink />
           <Link href="/terms">Terms of Service</Link>
           <a href="mailto:admin@rootedtogether.club">Contact</a>
         </div>

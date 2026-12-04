@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 const CONTACT_EMAIL = 'admin@rootedtogether.club';
-const EFFECTIVE_DATE = 'November 24, 2026';
+const EFFECTIVE_DATE = 'December 4, 2026';
 
 const sections = [
   {
@@ -24,7 +24,7 @@ const sections = [
       'Content you create: posts, comments, community posts and images, direct and group messages, and, if you use the family features, private notes, practices, and updates.',
       'Activity: who you follow, what you like, and the communities and spiritual families you join.',
       'Purchases and payouts: when you buy an offering or a creator receives earnings, payments are handled by Stripe. We receive order details such as what was bought, the amount, and status. We do not see or store your full card number. Creators who receive payouts complete identity and bank verification directly with Stripe.',
-      'App subscriptions: if you subscribe to Rooted Together Premium in the mobile app, the purchase is made and billed through Google Play (or the Apple App Store on iPhone). Google or Apple handles your payment details and we never see your card number. We use a subscription management service, RevenueCat, which receives an account identifier, your subscription status, and your purchase and renewal history from the app store so we can unlock Premium features for you and keep your access up to date.',
+      'App subscriptions (past): the Rooted Together app is free and we no longer sell Premium. If you bought a Premium subscription in the past, it was made and billed through Google Play (or the Apple App Store on iPhone), which handles your payment details; we never see your card number. Our subscription service, RevenueCat, may still hold an account identifier and your past subscription status and purchase history from the app store.',
       'Buying without an account: on our website you can buy an offering without signing up first. Stripe asks for your email address at checkout. After payment we create a free Rooted Together account with that email (or add the purchase to your existing account if you already have one), so you can open what you bought, and we email you how to get back to it.',
       'Course advisor: if you use our course advisor (rootedtogether.club/advisor), we record your answers to its questions, which items it suggested and which buttons you pressed, without your name. If you ask for the free gift and tick the box to receive the daily devotional, we also keep your email address with your answers so we can suggest courses that fit. Without that tick, your email is used only to send the gift.',
       'Website activity: we keep our own statistics of how our website is used: the pages you visit, the links and buttons you press, how far down a page you scroll, how long you stay, the type of device (phone, tablet or computer), the website or advert that brought you, and, if you are signed in, your account. We never record what you type into forms. See "Cookies and advertising" below.',
@@ -78,11 +78,21 @@ const sections = [
     title: 'Cookies and advertising',
     cookies: true,
     body: [
-      'We advertise on Google, and our websites (rootedtogether.club and joinrootedtogether.club) use the Google tag to measure how those adverts perform. When you arrive from an advert and then create an account, join our email list or make a purchase, the tag tells Google that it happened, together with the purchase amount, so we can see which adverts work and avoid paying for ones that do not. It uses cookies and similar technology and receives details such as your device, browser and the pages you visit. We do not send Google your name, email address or payment details.',
-      'We also advertise on Meta (Facebook and Instagram) and TikTok, and our websites use the Meta Pixel and the TikTok Pixel to measure how those adverts perform. When you arrive from one of those adverts and then join our waiting list, the pixel tells Meta or TikTok that a sign-up happened, together with details such as your device, browser and the pages you visit, so we can see which adverts work. We do not send them your name or email address. These pixels also use cookies and similar technology.',
-      'Our own website statistics (described under "Information we collect") are kept by us in our own database and are not shared with advertisers. To recognise a returning visitor we keep a random number in your browser. If you are in the European Union, the European Economic Area, the United Kingdom or Switzerland, or your browser sends a Global Privacy Control signal, we only keep that number after you choose Allow; until then your visit is counted on its own and nothing is kept after you close the tab.',
-      'If you are in the European Union, the European Economic Area, the United Kingdom or Switzerland, we ask first and these cookies stay off until you choose Allow. Everywhere else they are on unless your browser sends a Global Privacy Control signal, which we treat as a request to opt out. The website works the same whichever you choose.',
-      'You can change your choice at any time below, clear the cookies in your browser, or manage how Google, Meta and TikTok use advertising data in your account settings with them.',
+      'We advertise on Google, Meta (Facebook and Instagram) and TikTok, and our websites (rootedtogether.club and joinrootedtogether.club) use the Google tag, the Meta Pixel and the TikTok Pixel to measure how those adverts perform. When you arrive from an advert and then create an account, join our email list, tap a button to get the app or make a purchase, the tag or pixel tells Google, Meta or TikTok that it happened, together with details such as your device, browser and the pages you visit, and the purchase amount if you bought something. We do not send them your name, email address or payment details.',
+      'If you are in the European Union, the European Economic Area, the United Kingdom or Switzerland, or we cannot tell where you are, we ask first. Until you choose Accept, the Google tag stays in a "denied" mode (no advertising or analytics storage, no advertising personalisation), and the Meta Pixel and TikTok Pixel are not loaded at all. Choosing Reject keeps them off. Accept and Reject have equal prominence, and the website works the same whichever you choose. Everywhere else these tools are on unless your browser sends a Global Privacy Control signal, which we treat as a request to opt out.',
+      'Our own website statistics (described under "Information we collect") are kept by us in our own database and are not shared with advertisers. To recognise a returning visitor we keep a random number in your browser. If you are in the regions above, or your browser sends a Global Privacy Control signal, we only keep that number after you choose Accept; until then your visit is counted on its own and nothing is kept after you close the tab.',
+      'The cookies and similar technology we and our advertising partners use are:',
+    ],
+    list: [
+      'Google tag (Google Analytics and Google Ads): cookies such as _ga, _ga_ followed by an ID, _gcl_au and _gcl_aw. They measure visits and advert results. Off until you accept if you are in the regions above.',
+      'Meta Pixel (Facebook and Instagram): cookies such as _fbp and _fbc. They measure the results of Meta adverts. Not loaded until you accept if you are in the regions above.',
+      'TikTok Pixel: cookies such as _ttp. They measure the results of TikTok adverts. Not loaded until you accept if you are in the regions above.',
+      'Rooted Together advert tags (rt_attr, stored in your browser for up to 30 days): remember which advert or link brought you here. Kept only if you accept, or if you are outside the regions above.',
+      'Your choice (rt_consent, stored in your browser) and your region (rt_cr, a cookie that lasts 24 hours): strictly necessary. They remember what you chose and whether to show you the cookie bar.',
+      'Sign-in session: keeps you logged in while you use the website. Strictly necessary.',
+    ],
+    after: [
+      'You can change your choice at any time with the buttons below or with "Cookie settings" in the footer of every page, clear the cookies in your browser, or manage how Google, Meta and TikTok use advertising data in your account settings with them.',
     ],
   },
   {
@@ -132,6 +142,20 @@ export default function PrivacyPage() {
             </h2>
             {s.body.map((p, i) => (
               <p key={i} style={{ fontSize: 15.5, lineHeight: 1.7, margin: '0 0 12px' }}>
+                {p}
+              </p>
+            ))}
+            {s.list && (
+              <ul style={{ margin: '0 0 12px', paddingLeft: 22 }}>
+                {s.list.map((li, i) => (
+                  <li key={i} style={{ fontSize: 15.5, lineHeight: 1.7, margin: '0 0 6px' }}>
+                    {li}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s.after && s.after.map((p, i) => (
+              <p key={`a${i}`} style={{ fontSize: 15.5, lineHeight: 1.7, margin: '0 0 12px' }}>
                 {p}
               </p>
             ))}

@@ -10,7 +10,6 @@ export default async function sitemap() {
     { path: '', changeFrequency: 'daily', priority: 1 },
     { path: '/advisor', changeFrequency: 'weekly', priority: 0.9 },
     { path: '/devotional', changeFrequency: 'daily', priority: 0.7 },
-    { path: '/creators', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },
     { path: '/terms', changeFrequency: 'yearly', priority: 0.2 },
   ].map((p) => ({ url: `${SITE_URL}${p.path}`, lastModified: now, changeFrequency: p.changeFrequency, priority: p.priority }));

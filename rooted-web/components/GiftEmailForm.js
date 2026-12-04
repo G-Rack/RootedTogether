@@ -1,5 +1,6 @@
 'use client';
 
+import GetAppCta from '@/components/GetAppCta';
 import { useState } from 'react';
 import Link from 'next/link';
 import { getAttribution, trackLead, newEventId } from '@/lib/tracking';
@@ -58,9 +59,12 @@ export default function GiftEmailForm({ offering }) {
 
   if (done) {
     return (
-      <div className="success-banner" role="status">
-        Thank you. Your gift is on its way to your inbox. You are also now subscribed to our free daily devotional.
-      </div>
+      <>
+        <div className="success-banner" role="status">
+          Thank you. Your gift is on its way to your inbox. You are also now subscribed to our free daily devotional.
+        </div>
+        <GetAppCta location="gift_thanks" />
+      </>
     );
   }
 

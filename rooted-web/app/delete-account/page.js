@@ -34,9 +34,9 @@ const sections = [
     ],
   },
   {
-    title: 'If you have a Premium subscription',
+    title: 'If you ever had a Premium subscription',
     body: [
-      'Deleting your account does not automatically cancel a subscription that was bought through Google Play or the Apple App Store. Please cancel it in your Google Play or App Store subscription settings so you are not charged again.',
+      'The app is now free, and we no longer sell Premium. If you bought a subscription in the past through Google Play or the Apple App Store, deleting your account does not automatically cancel it. Please check your Google Play or App Store subscription settings so you are not charged again.',
     ],
   },
   {

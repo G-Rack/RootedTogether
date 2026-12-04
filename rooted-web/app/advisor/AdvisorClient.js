@@ -11,6 +11,7 @@ import { track as trackSite } from '@/lib/analytics';
 import { trackQuizComplete, trackLead, newEventId, getAttribution } from '@/lib/tracking';
 import { QUESTIONS, needsCare, recommend, whyItFits, pairLine, previewItem, deliverable } from '@/lib/advisor';
 import StoreBadges from '@/components/StoreBadges';
+import GetAppCta from '@/components/GetAppCta';
 import AdvisorIcon from './AdvisorIcon';
 import BibleBookGuide from './BibleBookGuide';
 import styles from './advisor.module.css';
@@ -49,6 +50,16 @@ async function track(sessionId, event, extra = {}) {
   if (!sessionId) return;
   const call = supabase.rpc('advisor_event', { p_session: sessionId, p_event: event, ...extra });
   await Promise.race([call.then(() => null, () => null), new Promise((r) => setTimeout(r, 900))]);
+}
+
+// The free Lesson 1 / Night 1 pages (/lesson-1, /night-1), with the same tags as the offering links.
+function starterHref(path, sessionId, utm) {
+  const q = new URLSearchParams({ src: 'advisor' });
+  if (sessionId) q.set('as', sessionId);
+  if (utm?.utm_source) q.set('utm_source', utm.utm_source);
+  if (utm?.utm_medium) q.set('utm_medium', utm.utm_medium);
+  if (utm?.utm_campaign) q.set('utm_campaign', utm.utm_campaign);
+  return `${path}?${q.toString()}`;
 }
 
 function offeringHref(o, sessionId, utm, src = 'advisor') {
@@ -539,16 +550,18 @@ export default function AdvisorClient() {
                 <span className={styles.badge}><AdvisorIcon name="star" size={15} /> Best fit for you</span>
               </div>
               <div className={styles.coverBody}>
-                <h2 className={styles.h2}>{rec.lead.title}</h2>
-                <Price o={rec.lead} className={styles.priceRow} />
+                <h2 className={styles.h2}>{rec.starter ? `${rec.starter.kind === 'lesson-1' ? 'Free Lesson 1' : 'Free Night 1'}: ${rec.lead.title}` : rec.lead.title}</h2>
+                {rec.starter ? <p className={styles.priceRow} style={{ fontWeight: 700 }}>Free, just enter your email</p> : <Price o={rec.lead} className={styles.priceRow} />}
                 <p className={styles.meta}>{whatYouGet(rec.lead)}</p>
                 <p className={styles.why}>{whyItFits(rec.lead, answers)}</p>
                 <TeamLine o={rec.lead} className={styles.teamLine} />
-                {rec.lead.free_preview && (
+                {rec.starter ? (
+                  <p className={styles.note} style={{ marginBottom: 14 }}>A gentle first step. Try it first, and decide about the full {OFFERING_TYPE_LABELS[rec.lead.type]?.toLowerCase() || 'offer'} later.</p>
+                ) : rec.lead.free_preview && (
                   <p className={styles.note} style={{ marginBottom: 14 }}><strong>Lesson 1 is free to watch</strong>, just enter your email. Try it before you decide.</p>
                 )}
-                <a href={offeringHref(rec.lead, sessionId, utm)} className={styles.primary} onClick={(e) => go(e, 'lead_clicked')}>
-                  {rec.lead.free_preview ? 'Watch Lesson 1 free' : Number(rec.lead.price_cents) === 0 ? 'Get it free' : `See the ${OFFERING_TYPE_LABELS[rec.lead.type]?.toLowerCase() || 'offer'}`}
+                <a href={rec.starter ? starterHref(rec.starter.path, sessionId, utm) : offeringHref(rec.lead, sessionId, utm)} className={styles.primary} onClick={(e) => go(e, 'lead_clicked')}>
+                  {rec.starter ? rec.starter.label : rec.lead.free_preview ? 'Watch Lesson 1 free' : Number(rec.lead.price_cents) === 0 ? 'Get it free' : `See the ${OFFERING_TYPE_LABELS[rec.lead.type]?.toLowerCase() || 'offer'}`}
                 </a>
               </div>
             </div>
@@ -580,6 +593,8 @@ export default function AdvisorClient() {
                 </div>
               </section>
             )}
+
+            <GetAppCta location="quiz_result" />
 
             {gift && (
               <section className={styles.guide} aria-labelledby="gift-h">

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from '@/components/SessionProvider';
 import StoreBadges from '@/components/StoreBadges';
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 
 export default function Footer() {
   const pathname = usePathname();
@@ -54,6 +55,7 @@ export default function Footer() {
           <a href="mailto:admin@rootedtogether.club" style={{ fontSize: 13.5 }}>Contact</a>
           <Link href="/privacy" style={{ fontSize: 13.5 }}>Privacy Policy</Link>
           <Link href="/terms" style={{ fontSize: 13.5 }}>Terms of Service</Link>
+          <CookieSettingsLink style={{ fontSize: 13.5, color: 'var(--brown)' }} />
         </div>
       </div>
       <div

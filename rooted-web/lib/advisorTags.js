@@ -21,9 +21,15 @@ const ID = {
   openDoors: 'ce5f9084-78e9-4a90-b603-531f80e68e23',
   mornings: '27e83129-5957-4f67-a76a-d066ef5881a5',
   conversation: 'bd5afa13-b231-4d9b-ba4f-e7ed54fb2208',
+  nightPrayer: 'ac33a855-9989-425e-9f6f-a219c7122fd7',
 };
 
 export const ADVISOR_TAGS = {
+  [ID.nightPrayer]: {
+    needs: ['anxious', 'rhythm', 'tired'], helps: ['comfort', 'plan'], learn: ['reading'], time: ['t15', 't60'], who: ['me'],
+    why: 'Seven nights, about 10 minutes each, with a short verse, a written prayer, one line to write and a simple checklist.',
+    pairs: [ID.hearing, ID.mornings],
+  },
   [ID.foundations]: {
     needs: ['new_faith', 'exploring'], helps: ['clarity', 'plan'], learn: ['video'], time: ['t60', 't120'], who: ['me'],
     why: 'Six short video lessons on what it means to follow Jesus, how to pray, how to read the Bible for yourself and how forgiveness works.',

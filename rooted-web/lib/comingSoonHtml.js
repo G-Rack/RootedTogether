@@ -3,7 +3,7 @@
 // Tapping the logo five times reveals a small box for the secret code (handled in /api/gate).
 
 import { APP_STORE_URL, PLAY_STORE_URL } from './config';
-import { GOOGLE_TAG_ID, GOOGLE_ENABLED, GOOGLE_PRIMARY_ID, googleConfigJs, CONSENT_INIT, PIXELS_INIT, SIGNUP_LABEL, CONSENT_KEY } from './tracking';
+import { GOOGLE_TAG_ID, GOOGLE_ENABLED, GOOGLE_PRIMARY_ID, googleConfigJs, CONSENT_INIT, PIXELS_INIT, SIGNUP_LABEL, CONSENT_KEY, REGION_COOKIE } from './tracking';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -68,8 +68,8 @@ export function comingSoonHtml({ blurb, social = {}, privacyHref = '/privacy', v
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GOOGLE_PRIMARY_ID}"></script>
 <script>${googleConfigJs(['rootedtogether.club', 'joinrootedtogether.club'])}</script>`
     : '';
-  const consentBar = GOOGLE_ENABLED
-    ? `<div id="consent" role="dialog" aria-label="Cookie choices" hidden><p>We use cookies to measure how our adverts perform. You can say no and everything still works. <a href="${esc(privacyHref)}">Privacy Policy</a></p><div><button type="button" id="consentNo" class="c-no">Decline</button><button type="button" id="consentYes" class="c-yes">Allow</button></div></div>`
+  const consentBar = true
+    ? `<div id="consent" role="dialog" aria-label="Cookie choices" hidden><p>We use cookies and similar technology from Google, Meta and TikTok to measure how our adverts perform. Nothing is switched on unless you accept, and the page works the same either way. <a href="${esc(privacyHref)}">Privacy Policy</a></p><div><button type="button" id="consentNo" class="c-yes">Reject</button><button type="button" id="consentYes" class="c-yes">Accept</button></div></div>`
     : '';
 
   return `<!doctype html>
@@ -116,6 +116,7 @@ h1 .dot{color:var(--gold)}
 .badge span{display:block;font-size:12.5px;letter-spacing:.2px;opacity:.9}
 .badge b{display:block;font-size:21px;font-weight:600;letter-spacing:-.3px;margin-top:3px}
 a.badge{text-decoration:none;color:#fff;transition:transform .15s ease}a.badge:hover{transform:translateY(-2px)}a.badge:focus-visible{outline:3px solid #C8923F;outline-offset:3px}
+.appcta{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--sand);border:1px solid var(--border);text-align:left}.appcta p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--dark)}.appcta a{display:inline-block;padding:12px 22px;border-radius:12px;background:var(--brown);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
 .notify{margin-top:30px;width:100%;max-width:500px}
 .notify p{margin:0 0 12px;font-size:15px;color:var(--soft)}
 .row{display:flex;gap:8px}
@@ -154,7 +155,6 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
 #consent a,footer a{color:var(--brown);text-decoration:underline}
 #consent div{display:flex;gap:8px}
 #consent button{padding:10px 18px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.c-no{background:#fff;color:var(--brown);border:1.5px solid var(--border)}
 .c-yes{background:var(--brown);color:#fff;border:1.5px solid var(--brown)}
 @media (max-width:480px){.row{flex-direction:column}.row button{padding:14px}.badge b{font-size:19px}}
 </style>
@@ -179,6 +179,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
     </div>
     ${finePrint}
     <div class="msg" id="notifyMsg" role="status" aria-live="polite"></div>
+    ${isGift ? '<div class="appcta" id="appCta" hidden><p>Get the free app: read the Bible, a daily devotional and your Spiritual Family, free on iPhone and Android.</p><a href="/get-app" id="appCtaLink">Get the free app</a></div>' : ''}
   </form>
 
   <p class="verse serif">&ldquo;The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace.&rdquo;<small>Numbers 6:24&ndash;26</small></p>
@@ -198,7 +199,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
     <div class="msg err" id="gateMsg" role="status" aria-live="polite"></div>
   </form>
 
-  <footer>&copy; ${year} Rooted Together, Inc. &middot; <a href="${esc(privacyHref)}">Privacy Policy</a></footer>
+  <footer>&copy; ${year} Rooted Together, Inc. &middot; <a href="${esc(privacyHref)}">Privacy Policy</a> &middot; <a href="#" id="cookieSettings">Cookie settings</a></footer>
   ${consentBar}
 </main>
 <script>
@@ -237,6 +238,16 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
     }).catch(function () { btn.disabled = false; msg.textContent = 'Could not check the code. Try again.'; });
   });
 
+  // Store and app buttons: count the tap (Google store_click). store: ios, android, or get_app for the /get-app link.
+  function storeClick(store, where) {
+    if (typeof window.gtag === 'function') window.gtag('event', 'store_click', { store: store, click_location: where, transport_type: 'beacon' });
+  }
+  var appLink = document.getElementById('appCtaLink');
+  if (appLink) appLink.addEventListener('click', function () { storeClick('get_app', 'gift_thanks'); });
+  Array.prototype.forEach.call(document.querySelectorAll('a.badge'), function (a) {
+    a.addEventListener('click', function () { storeClick(/apple\.com/.test(a.href) ? 'ios' : 'android', 'gift_page'); });
+  });
+
   function track() {
     if (window.rtTrackSignup) window.rtTrackSignup();
     if (typeof window.gtag !== 'function') return;
@@ -246,17 +257,26 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
     ${SIGNUP_LABEL && GOOGLE_TAG_ID ? `window.gtag('event', 'conversion', { send_to: '${GOOGLE_TAG_ID}/${SIGNUP_LABEL}', utm_source: p.utm_source, utm_campaign: p.utm_campaign });` : ''}
   }
   var bar = document.getElementById('consent');
-  if (bar && window.__rtAskConsent) {
-    bar.hidden = false;
+  if (bar) {
+    var askNeeded = function () {
+      var s = null;
+      try { s = window.localStorage.getItem('${CONSENT_KEY}'); } catch (e) {}
+      return !s && !/(?:^|; )${REGION_COOKIE}=0/.test(document.cookie);
+    };
+    if (askNeeded()) bar.hidden = false;
     var choose = function (granted) {
       var v = granted ? 'granted' : 'denied';
       try { window.localStorage.setItem('${CONSENT_KEY}', v); } catch (e) {}
-      window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+      if (typeof window.gtag === 'function') window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
       if (granted && window.rtLoadPixels) window.rtLoadPixels();
+      try { if (window.fbq) window.fbq('consent', granted ? 'grant' : 'revoke'); } catch (e) {}
+      try { if (window.ttq) { if (granted) { if (window.ttq.grantConsent) window.ttq.grantConsent(); } else if (window.ttq.revokeConsent) { window.ttq.revokeConsent(); } } } catch (e) {}
       bar.hidden = true;
     };
     document.getElementById('consentNo').addEventListener('click', function () { choose(false); });
     document.getElementById('consentYes').addEventListener('click', function () { choose(true); });
+    var cs = document.getElementById('cookieSettings');
+    if (cs) cs.addEventListener('click', function (e) { e.preventDefault(); bar.hidden = false; });
   }
 
   document.getElementById('notify').addEventListener('submit', function (e) {
@@ -273,6 +293,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
       else if (j.ok) {
         if (j.saved) track();
         if (tick) tick.checked = false;
+        ${isGift ? "var appCta = document.getElementById('appCta'); if (appCta) appCta.hidden = false;" : ''}
         msg.className = 'msg ok';
         msg.textContent = ${isGift ? `wantGift ? ${JSON.stringify(successText)} : ${JSON.stringify(successDevOnly)}` : JSON.stringify(successText)};
         email.value = '';

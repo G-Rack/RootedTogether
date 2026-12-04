@@ -69,8 +69,8 @@ export default function MarketSidebar({ filter, onFilter, open, onClose, session
           ) : (
             <>
               <div className="serif" style={{ fontWeight: 700, fontSize: 17, color: '#FBF6EF' }}>Share what God has given you</div>
-              <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.5 }}>Creator sign-up is coming soon. Join the waitlist and we will email you when it opens.</p>
-              <Link href="/creators" className="home-promo-btn">Join the creator waitlist</Link>
+              <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.5 }}>Creators can open a storefront now. Join once and start selling.</p>
+              <a href="https://joinrootedtogether.club" className="home-promo-btn">Open your storefront</a>
             </>
           )}
         </div>

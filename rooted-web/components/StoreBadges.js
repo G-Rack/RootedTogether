@@ -77,7 +77,7 @@ function storeClick(store, location, referrer) {
   return (e) => {
     try {
       trackStoreClick(store, location);
-      if (store === 'google_play' && !referrer) {
+      if (store === 'android' && !referrer) {
         const a = getAttribution();
         const tags = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
           .filter((k) => a[k]).map((k) => `${k}=${encodeURIComponent(a[k])}`).join('&');
@@ -93,8 +93,8 @@ function storeClick(store, location, referrer) {
 export default function StoreBadges({ align = 'flex-start', tone = 'default', showLabel = true, referrer = '', location = 'site', label = '' }) {
   const live = !!(APP_STORE_URL || PLAY_STORE_URL);
   const playUrl = withReferrer(PLAY_STORE_URL, referrer);
-  const onApple = storeClick('app_store', location, referrer);
-  const onPlay = storeClick('google_play', location, referrer);
+  const onApple = storeClick('ios', location, referrer);
+  const onPlay = storeClick('android', location, referrer);
   return (
     <div className="store-badges" style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: align }}>
       {showLabel && (

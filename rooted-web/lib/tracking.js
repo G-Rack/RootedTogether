@@ -127,7 +127,7 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 
 // Loads the Meta and TikTok pixels (page view on load) for everyone allowed to be measured: the same
 // rule as the Google tag. Visitors in the EU/EEA, UK, Switzerland, with an unknown location, or with a
-// Global Privacy Control signal get no pixel until they press Allow. rtTrackSignup() fires the
+// Global Privacy Control signal get no pixel until they press Accept. rtTrackSignup() fires the
 // sign-up events (Meta: Lead, TikTok: CompleteRegistration) and does nothing if the pixels are not
 // loaded. Kept as a string so the standalone coming-soon page can use the very same code.
 export const PIXELS_INIT = `
@@ -232,12 +232,19 @@ export function trackLead({ source, contentName = '', eventId = '' }) {
   }
 }
 
-// Someone tapped an App Store or Google Play button. store: 'app_store' | 'google_play' | 'get_app';
+// Someone tapped an App Store or Google Play button.
 // location: where on the site it was (e.g. 'home_hero', 'footer', 'advisor_thanks', 'join', 'login').
 // Meta gets a custom StoreClick event (build an audience or optimise ads on it); Google gets store_click.
-export function trackStoreClick(store, location = '') {
-  sendMeta('StoreClick', { content_name: store, click_location: location, ...utmParams() }, '', true);
-  if (gtagReady()) window.gtag('event', 'store_click', { store, click_location: location });
+// store: 'ios' | 'android'. onDone (optional) runs once the event has been sent, or after 1.2 seconds
+// at the latest, so a page that redirects straight afterwards (/get-app on a phone) never loses the event.
+export function trackStoreClick(store, location = '', onDone) {
+  let finished = false;
+  const done = () => { if (finished) return; finished = true; if (onDone) onDone(); };
+  try {
+    sendMeta('StoreClick', { content_name: store, click_location: location, ...utmParams() }, '', true);
+    if (gtagReady()) window.gtag('event', 'store_click', { store, click_location: location, transport_type: 'beacon', event_callback: done, event_timeout: 1000 });
+  } catch { /* never block the download */ }
+  if (onDone) setTimeout(done, 1200);
 }
 
 // The course-advisor quiz was finished. Counted once per person (per device): Meta Lead with the
@@ -314,16 +321,42 @@ export function getAttribution() {
   return out;
 }
 
-// Records the visitor's choice and tells Google.
+// True when this visitor must be asked (UK, EEA, Switzerland, or location unknown) and has not chosen yet.
+export function needsConsentChoice() {
+  try {
+    if (window.localStorage.getItem(CONSENT_KEY)) return false;
+  } catch {
+    /* storage blocked: ask */
+  }
+  return !new RegExp(`(?:^|; )${REGION_COOKIE}=0`).test(document.cookie);
+}
+
+// The footer "Cookie settings" link calls this; the cookie bar listens for it and opens again.
+export const OPEN_CONSENT_EVENT = 'rt-open-consent';
+export function openCookieSettings() {
+  window.dispatchEvent(new Event(OPEN_CONSENT_EVENT));
+}
+
+// Records the visitor's choice and tells Google, Meta and TikTok.
 export function setConsent(granted) {
   const v = granted ? 'granted' : 'denied';
   try {
     window.localStorage.setItem(CONSENT_KEY, v);
+    if (!granted) window.localStorage.removeItem('rt_attr');
   } catch {
     /* ignore */
   }
   if (typeof window.gtag === 'function') {
     window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+  }
+  try {
+    if (typeof window.fbq === 'function') window.fbq('consent', granted ? 'grant' : 'revoke');
+    if (window.ttq) {
+      if (granted && typeof window.ttq.grantConsent === 'function') window.ttq.grantConsent();
+      if (!granted && typeof window.ttq.revokeConsent === 'function') window.ttq.revokeConsent();
+    }
+  } catch {
+    /* never break the page */
   }
   if (granted && typeof window.rtLoadPixels === 'function') window.rtLoadPixels();
 }

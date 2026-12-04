@@ -45,11 +45,10 @@ export const SOCIAL_LOGIN = { google: true, apple: true };
 // the SITE_ACCESS_CODE environment variable in Vercel.
 export const SITE_LAUNCHED = true;
 
-// Creator sign-up (the $49 membership and Creator Pro) stays "coming soon" while this is false.
-// Buying is open to everyone; only becoming a creator is paused. Every "become a creator" button
-// points to the /creators waitlist instead. Already-paid and invited creators can still finish
-// setting up their account. Flip to true when creator sign-up opens.
-export const CREATOR_SIGNUP_OPEN = false;
+// Creator sign-up (the $49 membership and Creator Pro) is open: creators pay once on
+// joinrootedtogether.club and then create their account here. Set to false to pause it and send
+// "become a creator" buttons back to the /creators waitlist wording.
+export const CREATOR_SIGNUP_OPEN = true;
 
 // Shown on the coming-soon page. Leave a link empty to hide its button.
 export const SOCIAL_LINKS = { instagram: '', tiktok: '' };

@@ -1,5 +1,6 @@
 'use client';
 
+import GetAppCta from '@/components/GetAppCta';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSession } from '@/components/SessionProvider';
 import CoverImage from '@/components/CoverImage';
@@ -351,6 +352,7 @@ export default function FunnelLanding({ funnel, offering }) {
             )}
 
             <p className="muted" style={{ fontSize: 13, lineHeight: 1.55, margin: '14px 2px 0' }}>{cfg.sentLine}</p>
+            <GetAppCta location={isLesson ? 'lesson1_thanks' : 'night1_thanks'} />
             {disclosure}
             <button type="button" onClick={forgetMe} className="muted" style={{ background: 'none', border: 0, padding: 0, marginTop: 10, fontSize: 12.5, textDecoration: 'underline', cursor: 'pointer', display: 'block', marginInline: 'auto' }}>
               Not you? Use a different email

@@ -1,16 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { GOOGLE_ENABLED, setConsent } from '@/lib/tracking';
+import { needsConsentChoice, setConsent, OPEN_CONSENT_EVENT } from '@/lib/tracking';
 
 // A small bar at the bottom of the page, shown only to visitors who must be asked first
-// (EU/EEA, UK, Switzerland). Everyone else is not interrupted. The choice is remembered on this
-// device, and can be changed any time from the Privacy page.
+// (EU/EEA, UK, Switzerland, or a location we cannot tell). Accept and Reject look exactly alike.
+// Nothing from Google, Meta or TikTok is switched on until Accept. Everyone else is not interrupted.
+// The choice is remembered on this device and can be changed from "Cookie settings" in the footer.
 export default function ConsentBanner({ privacyHref = '/privacy' }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (GOOGLE_ENABLED && window.__rtAskConsent) setShow(true);
+    if (needsConsentChoice()) setShow(true);
+    const open = () => setShow(true);
+    window.addEventListener(OPEN_CONSENT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
   }, []);
 
   if (!show) return null;
@@ -18,7 +22,10 @@ export default function ConsentBanner({ privacyHref = '/privacy' }) {
     setConsent(granted);
     setShow(false);
   };
-  const btn = { padding: '10px 18px', borderRadius: 999, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' };
+  const btn = {
+    padding: '10px 22px', borderRadius: 999, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
+    background: '#6B4226', color: '#fff', border: '1.5px solid #6B4226', minWidth: 96,
+  };
 
   return (
     <div
@@ -32,12 +39,12 @@ export default function ConsentBanner({ privacyHref = '/privacy' }) {
       }}
     >
       <p style={{ margin: 0, flex: '1 1 320px', fontSize: 14, lineHeight: 1.55, color: '#6F5846' }}>
-        We use cookies to measure how our adverts perform. You can say no and everything still works.{' '}
+        We use cookies and similar technology from Google, Meta and TikTok to measure how our adverts perform. Nothing is switched on unless you accept, and the website works the same either way.{' '}
         <a href={privacyHref} style={{ color: '#6B4226', textDecoration: 'underline' }}>Privacy Policy</a>
       </p>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" onClick={() => choose(false)} style={{ ...btn, background: '#fff', color: '#6B4226', border: '1.5px solid #EADBC8' }}>Decline</button>
-        <button type="button" onClick={() => choose(true)} style={{ ...btn, background: '#6B4226', color: '#fff', border: '1.5px solid #6B4226' }}>Allow</button>
+        <button type="button" onClick={() => choose(false)} style={btn}>Reject</button>
+        <button type="button" onClick={() => choose(true)} style={btn}>Accept</button>
       </div>
     </div>
   );
