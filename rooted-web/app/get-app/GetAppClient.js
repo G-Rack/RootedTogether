@@ -92,9 +92,9 @@ export default function GetAppClient({ device }) {
 
         <div style={{ flex: '1 1 340px', display: 'flex', justifyContent: 'center', gap: 18, minWidth: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ga-shot" src="/get-app/directory.png" alt="The Directory in the Rooted Together app" width="280" height="608" style={{ maxWidth: '46%', height: 'auto', marginTop: 28 }} />
+          <img className="ga-shot" src="/get-app/directory.png" alt="The Directory in the Rooted Together app" width="280" height="612" style={{ maxWidth: '46%', height: 'auto', marginTop: 28 }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ga-shot" src="/get-app/spiritual-family.png" alt="A Spiritual Family in the Rooted Together app" width="280" height="608" style={{ maxWidth: '46%', height: 'auto' }} />
+          <img className="ga-shot" src="/get-app/spiritual-family.png" alt="A Spiritual Family in the Rooted Together app" width="280" height="655" style={{ maxWidth: '46%', height: 'auto' }} />
         </div>
       </div>
     </main>
