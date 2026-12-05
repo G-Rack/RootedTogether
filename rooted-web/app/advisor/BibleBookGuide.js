@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { track as trackSite } from '@/lib/analytics';
+import { trackStoreClick } from '@/lib/tracking';
 import { FEELINGS, LENGTHS, pickBook } from '@/lib/bibleBooks';
 import AdvisorIcon from './AdvisorIcon';
 import styles from './advisor.module.css';
@@ -10,7 +11,13 @@ import styles from './advisor.module.css';
 // how are you feeling, how much to read, then one book with a verse and a reason.
 // Nothing is stored and nothing typed is sent anywhere; only the step names are counted.
 
-const readLink = (book) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(book)}&version=KJV`;
+// "Read" opens /get-app, which sends an iPhone to the App Store, an Android phone to Google Play
+// (with the ad tags as the install referrer) and a computer to a page with a QR code.
+const APP_LINK = '/get-app';
+const openApp = (book) => {
+  trackSite('advisor_book_read', { props: { book } });
+  trackStoreClick('get_app', 'bible_book');
+};
 
 export default function BibleBookGuide({ onExit, onCourses }) {
   const [step, setStep] = useState('feel'); // feel -> length -> result
@@ -109,14 +116,15 @@ export default function BibleBookGuide({ onExit, onCourses }) {
               <p className={styles.verse} style={{ margin: '10px 0' }}>&ldquo;{result.main.verse}&rdquo; {result.main.ref} (KJV)</p>
               <p className={styles.why}>{result.main.why}</p>
               <a
-                href={readLink(result.main.book)}
+                href={APP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.primary}
-                onClick={() => trackSite('advisor_book_read', { props: { book: result.main.book } })}
+                onClick={() => openApp(result.main.book)}
               >
-                Read {result.main.book} free
+                Read {result.main.book} free in the app
               </a>
+              <p className={styles.small} style={{ margin: '10px 0 0', textAlign: 'center' }}>Free on iPhone and Android. Opens the App Store or Google Play.</p>
             </div>
 
             {result.feeling.care && (
@@ -131,9 +139,9 @@ export default function BibleBookGuide({ onExit, onCourses }) {
                 <div className={styles.pickLabel}>{length === 'deep' ? 'Or something shorter' : 'Or something longer'}</div>
                 <h2 className={styles.h2} style={{ fontSize: 20 }}>{result.other.book}</h2>
                 <p className={styles.why} style={{ margin: '0 0 12px' }}>{result.other.why}</p>
-                <a href={readLink(result.other.book)} target="_blank" rel="noopener noreferrer" className={styles.secondary}
-                  onClick={() => trackSite('advisor_book_read', { props: { book: result.other.book } })}>
-                  Read {result.other.book}
+                <a href={APP_LINK} target="_blank" rel="noopener noreferrer" className={styles.secondary}
+                  onClick={() => openApp(result.other.book)}>
+                  Read {result.other.book} in the app
                 </a>
               </div>
             )}

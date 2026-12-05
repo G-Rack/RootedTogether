@@ -445,7 +445,14 @@ export default function AdvisorClient() {
                 A verse, a short reflection and a prayer in your inbox each morning. Welcome bonus: {gift.title}.{gift.subline ? ` ${gift.subline}` : ''}
               </p>
               {joinDone ? (
-                <div className={styles.note} role="status"><strong>Thank you.</strong> {joinDone} If you do not see it, check your spam or promotions folder.</div>
+                <>
+                  <div className={styles.note} role="status"><strong>Thank you.</strong> {joinDone} If you do not see it, check your spam or promotions folder.</div>
+                  <GetAppCta
+                    location="advisor_devotional_thanks"
+                    label="Download the app"
+                    line="Download the free app to read the Bible, get your daily devotional and join your Spiritual Family, on iPhone and Android."
+                  />
+                </>
               ) : (
                 <form onSubmit={joinList} noValidate>
                   <label className={styles.label} htmlFor="devo-email">Your email</label>
