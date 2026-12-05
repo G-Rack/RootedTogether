@@ -343,9 +343,16 @@ export default function AdvisorClient() {
 
   // Deborah's gift: email + unticked consent box. Shown under the suggestions and on the gift step.
   const giftForm = (idPrefix) => (giftSent ? (
-    <div className={styles.note} role="status">
-      <strong>{gift?.title || 'Your gift'} is on its way.</strong> Check your inbox in a few minutes, and your spam or promotions folder if you do not see it.
-    </div>
+    <>
+      <div className={styles.note} role="status">
+        <strong>{gift?.title || 'Your gift'} is on its way.</strong> Check your inbox in a few minutes, and your spam or promotions folder if you do not see it.
+      </div>
+      <GetAppCta
+        location="advisor_gift_thanks"
+        label="Download the app"
+        line="Download the free app to read the Bible, get your daily devotional and join your Spiritual Family, on iPhone and Android."
+      />
+    </>
   ) : gift ? (
     <form onSubmit={claimGift} noValidate>
       <label className={styles.label} htmlFor={`${idPrefix}-email`}>Your email</label>
