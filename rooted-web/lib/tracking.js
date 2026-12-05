@@ -321,14 +321,54 @@ export function getAttribution() {
   return out;
 }
 
+// Works out whether this visitor must be asked, WITHOUT relying on the proxy cookie having arrived with
+// the page (a first-time visitor's cookie can be late). It asks /rt-region (answered by proxy.js from the
+// country header) and then, for anyone outside the UK, EEA and Switzerland who has not chosen and sends no
+// Global Privacy Control signal, grants consent and loads the pixels. Until it answers, everyone stays on
+// "denied", so nobody who must be asked is ever measured early.
+export const REGION_INIT = `
+(function(){
+  if(window.__rtRegionStarted)return;window.__rtRegionStarted=true;
+  if(/(?:^|; )${REGION_COOKIE}=[01]/.test(document.cookie))return;
+  var saved=null;try{saved=window.localStorage.getItem('${CONSENT_KEY}')}catch(e){}
+  if(saved)return;
+  window.__rtRegionPending=true;
+  var done=function(){window.__rtRegionPending=false;try{window.dispatchEvent(new Event('rt-region-ready'))}catch(e){}};
+  fetch('/rt-region',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){
+    var open=!!j&&j.ask===false;
+    try{document.cookie='${REGION_COOKIE}='+(open?'0':'1')+'; path=/; max-age=86400; samesite=lax'}catch(e){}
+    if(open&&navigator.globalPrivacyControl!==true){
+      var s=null;try{s=window.localStorage.getItem('${CONSENT_KEY}')}catch(e){}
+      if(!s){
+        if(typeof window.gtag==='function')window.gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
+        if(window.rtLoadPixels)window.rtLoadPixels();
+      }
+    }
+    done();
+  }).catch(done);
+})();`;
+
 // True when this visitor must be asked (UK, EEA, Switzerland, or location unknown) and has not chosen yet.
-export function needsConsentChoice() {
+// While the region check is still running (first visit) it says no, unless ignorePending is set.
+export function needsConsentChoice(ignorePending = false) {
   try {
     if (window.localStorage.getItem(CONSENT_KEY)) return false;
   } catch {
     /* storage blocked: ask */
   }
-  return !new RegExp(`(?:^|; )${REGION_COOKIE}=0`).test(document.cookie);
+  if (new RegExp(`(?:^|; )${REGION_COOKIE}=0`).test(document.cookie)) return false;
+  if (!ignorePending && window.__rtRegionPending) return false;
+  return true;
+}
+
+// True once we know the answer for this visitor (a region cookie exists, or they already chose).
+export function regionKnown() {
+  try {
+    if (window.localStorage.getItem(CONSENT_KEY)) return true;
+  } catch {
+    /* ignore */
+  }
+  return new RegExp(`(?:^|; )${REGION_COOKIE}=[01]`).test(document.cookie);
 }
 
 // The footer "Cookie settings" link calls this; the cookie bar listens for it and opens again.

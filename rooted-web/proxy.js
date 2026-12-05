@@ -49,6 +49,10 @@ function withRegion(response, request) {
 }
 
 export async function proxy(request) {
+  // Tells the page, straight from the country header, whether this visitor must be asked about cookies.
+  if (request.nextUrl.pathname === '/rt-region') {
+    return NextResponse.json({ ask: askFirst(request) }, { headers: { 'Cache-Control': 'no-store' } });
+  }
   if (SITE_LAUNCHED) return withRegion(NextResponse.next(), request);
   const { pathname } = request.nextUrl;
   if (OPEN.some((re) => re.test(pathname))) return withRegion(NextResponse.next(), request);

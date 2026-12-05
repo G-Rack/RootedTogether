@@ -3,7 +3,7 @@
 // Tapping the logo five times reveals a small box for the secret code (handled in /api/gate).
 
 import { APP_STORE_URL, PLAY_STORE_URL } from './config';
-import { GOOGLE_TAG_ID, GOOGLE_ENABLED, GOOGLE_PRIMARY_ID, googleConfigJs, CONSENT_INIT, PIXELS_INIT, SIGNUP_LABEL, CONSENT_KEY, REGION_COOKIE } from './tracking';
+import { GOOGLE_TAG_ID, GOOGLE_ENABLED, GOOGLE_PRIMARY_ID, googleConfigJs, CONSENT_INIT, PIXELS_INIT, REGION_INIT, SIGNUP_LABEL, CONSENT_KEY, REGION_COOKIE } from './tracking';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -88,6 +88,7 @@ export function comingSoonHtml({ blurb, social = {}, privacyHref = '/privacy', v
 <meta name="twitter:card" content="summary">
 ${googleHead}
 <script>${PIXELS_INIT}</script>
+<script>${REGION_INIT}</script>
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,6 +265,7 @@ footer{margin-top:44px;font-size:12.5px;color:var(--soft);opacity:.85}
       return !s && !/(?:^|; )${REGION_COOKIE}=0/.test(document.cookie);
     };
     if (askNeeded()) bar.hidden = false;
+    window.addEventListener('rt-region-ready', function () { if (!askNeeded()) bar.hidden = true; });
     var choose = function (granted) {
       var v = granted ? 'granted' : 'denied';
       try { window.localStorage.setItem('${CONSENT_KEY}', v); } catch (e) {}

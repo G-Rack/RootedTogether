@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { needsConsentChoice, setConsent, OPEN_CONSENT_EVENT } from '@/lib/tracking';
+import { needsConsentChoice, regionKnown, setConsent, OPEN_CONSENT_EVENT } from '@/lib/tracking';
 
 // A small bar at the bottom of the page, shown only to visitors who must be asked first
 // (EU/EEA, UK, Switzerland, or a location we cannot tell). Accept and Reject look exactly alike.
@@ -11,10 +11,19 @@ export default function ConsentBanner({ privacyHref = '/privacy' }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (needsConsentChoice()) setShow(true);
     const open = () => setShow(true);
+    const evaluate = () => setShow(needsConsentChoice(true));
     window.addEventListener(OPEN_CONSENT_EVENT, open);
-    return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
+    window.addEventListener('rt-region-ready', evaluate);
+    // First visit: wait briefly for the region check so people outside the UK/EEA never see the bar.
+    let timer;
+    if (regionKnown()) evaluate();
+    else timer = setTimeout(evaluate, 2000);
+    return () => {
+      window.removeEventListener(OPEN_CONSENT_EVENT, open);
+      window.removeEventListener('rt-region-ready', evaluate);
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   if (!show) return null;
