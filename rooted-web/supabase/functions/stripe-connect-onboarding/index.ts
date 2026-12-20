@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { PAYOUT_HOLD_DAYS, payoutableCents } from "../_shared/settlement.ts";
 
 // Creates (if needed) a Stripe connected account for the signed-in creator
 // and returns a one-time onboarding link, OR (action: "status") re-checks
@@ -123,6 +124,37 @@ async function usdBalance(stripeKey: string, accountId: string) {
   return { availableCents: pick(bal.available), pendingCents: pick(bal.pending) };
 }
 
+// Money sent to this creator in the last PAYOUT_HOLD_DAYS, net of reversals.
+async function recentTransfersCents(stripeKey: string, accountId: string): Promise<number> {
+  const since = Math.floor(Date.now() / 1000) - PAYOUT_HOLD_DAYS * 86400;
+  let total = 0;
+  let after = "";
+  for (let page = 0; page < 10; page++) {
+    const res = await stripeV1(
+      stripeKey,
+      "GET",
+      `/v1/transfers?destination=${accountId}&created[gte]=${since}&limit=100${after ? `&starting_after=${after}` : ""}`,
+    );
+    for (const tr of res.data || []) total += (tr.amount || 0) - (tr.amount_reversed || 0);
+    if (!res.has_more || !res.data?.length) break;
+    after = res.data[res.data.length - 1].id;
+  }
+  return total;
+}
+
+// Balance split into what can be paid out now and what is still on the safety hold
+// (recent sales stay in the creator's Stripe balance so a refund or dispute can still be reversed).
+async function payoutSplit(stripeKey: string, accountId: string) {
+  const { availableCents, pendingCents } = await usdBalance(stripeKey, accountId);
+  const recent = await recentTransfersCents(stripeKey, accountId);
+  const { payoutableCents: payable, heldCents } = payoutableCents({
+    availableCents,
+    pendingCents,
+    recentTransfersCents: recent,
+  });
+  return { availableCents, pendingCents, payableCents: payable, heldCents };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
@@ -210,8 +242,16 @@ Deno.serve(async (req: Request) => {
     }
     try {
       await ensureManualPayouts(stripeKey, accountId);
-      const { availableCents, pendingCents } = await usdBalance(stripeKey, accountId);
-      return jsonResponse({ availableCents, pendingCents, minPayoutCents: MIN_PAYOUT_CENTS, currency: "usd" });
+      const { payableCents, pendingCents, heldCents } = await payoutSplit(stripeKey, accountId);
+      // availableCents is what can be paid out NOW (the Payouts page already uses it); heldCents is the safety hold.
+      return jsonResponse({
+        availableCents: payableCents,
+        pendingCents,
+        heldCents,
+        holdDays: PAYOUT_HOLD_DAYS,
+        minPayoutCents: MIN_PAYOUT_CENTS,
+        currency: "usd",
+      });
     } catch (e) {
       console.error("Balance lookup error:", e);
       return jsonResponse({ error: "Couldn't load your balance — please try again." }, 502);
@@ -225,10 +265,12 @@ Deno.serve(async (req: Request) => {
     }
     try {
       await ensureManualPayouts(stripeKey, accountId);
-      const { availableCents } = await usdBalance(stripeKey, accountId);
+      const { payableCents: availableCents, heldCents } = await payoutSplit(stripeKey, accountId);
       if (availableCents < MIN_PAYOUT_CENTS) {
         return jsonResponse({
-          error: `You need at least $${(MIN_PAYOUT_CENTS / 100).toFixed(2)} available to request a payout.`,
+          error: heldCents > 0
+            ? `You need at least $${(MIN_PAYOUT_CENTS / 100).toFixed(2)} ready to pay out. $${(heldCents / 100).toFixed(2)} of your recent sales is held for ${PAYOUT_HOLD_DAYS} days.`
+            : `You need at least $${(MIN_PAYOUT_CENTS / 100).toFixed(2)} available to request a payout.`,
           availableCents,
           minPayoutCents: MIN_PAYOUT_CENTS,
         }, 400);

@@ -486,6 +486,16 @@ export default function PayoutsPage() {
                         {formatPrice(payoutBalance.pendingCents)}
                       </div>
                     </div>
+                    {payoutBalance.heldCents > 0 ? (
+                      <div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
+                          Held for {payoutBalance.holdDays || 7} days
+                        </div>
+                        <div className="serif" style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-soft)' }}>
+                          {formatPrice(payoutBalance.heldCents)}
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
                 <div style={{ fontSize: 12.5, color: 'var(--text-soft)', marginBottom: 10 }}>

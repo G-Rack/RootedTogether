@@ -3,6 +3,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@17?target=deno";
 import { membershipEmail } from "./email.ts";
 import { ensureGuestBuyer, sendGuestAccessEmail } from "../_shared/guest.ts";
+import {
+  reconcileFeeGap,
+  reverseForRefund,
+  reverseForDispute,
+  returnForWonDispute,
+} from "../_shared/settlement.ts";
 
 // Stripe calls this directly — there's no Supabase user session involved,
 // so this function must be deployed with verify_jwt = false. The ONLY
@@ -49,6 +55,12 @@ const META_PIXEL_ID = "2170035307059187";
 
 function envList(name: string): string[] {
   return (Deno.env.get(name) ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+// Let a slow bookkeeping job finish after we have already answered Stripe (falls back to waiting).
+function runInBackground(job: Promise<unknown>) {
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(job.catch((e) => console.error("Background job failed:", e)));
 }
 
 Deno.serve(async (req: Request) => {
@@ -123,6 +135,14 @@ Deno.serve(async (req: Request) => {
         return new Response("Failed to record service request.", { status: 500 });
       }
       console.log("Service request paid:", serviceRequestId);
+      if (servicePaymentIntentId) {
+        // Recover any card-fee shortfall from the creator's transfer (international / conversion cards).
+        runInBackground(
+          reconcileFeeGap(stripe, servicePaymentIntentId).then((gap) =>
+            console.log("Fee reconcile (service):", serviceRequestId, JSON.stringify(gap))
+          ),
+        );
+      }
       return new Response("ok", { status: 200 });
     }
 
@@ -232,6 +252,15 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Recover any card-fee shortfall (international / conversion cards) from the creator's transfer.
+    if (paymentIntentId && session.payment_status === "paid") {
+      runInBackground(
+        reconcileFeeGap(stripe, paymentIntentId).then((gap) =>
+          console.log("Fee reconcile:", session.id, JSON.stringify(gap))
+        ),
+      );
+    }
+
     if (guestCreatedNew) {
       const { data: off } = await supabase.from("offerings").select("title").eq("id", offeringId).maybeSingle();
       await sendGuestAccessEmail(supabase, session.id, guestEmail, offeringId, off?.title || "your purchase");
@@ -242,6 +271,40 @@ Deno.serve(async (req: Request) => {
     if (purchaseId && !metaAlreadySent && session.payment_status === "paid") {
       await sendMetaPurchase(supabase, purchaseId, session, offeringId);
     }
+  }
+
+  // --- Refunds and disputes on destination charges ---------------------------
+  // The platform is merchant of record, so Stripe takes refunds and disputes from OUR balance.
+  // These handlers pull the creator's share back (and return it if a dispute is won).
+  // They need the platform "Your account" endpoint to send charge.refunded,
+  // charge.dispute.created and charge.dispute.closed. See _shared/settlement.ts.
+  if (event.type === "charge.refunded") {
+    const charge = event.data.object as Stripe.Charge;
+    const r = await reverseForRefund(stripe, charge.id);
+    console.log("Refund reconcile:", charge.id, JSON.stringify(r));
+    return new Response("ok", { status: 200 });
+  }
+  if (event.type === "charge.dispute.created") {
+    const dispute = event.data.object as Stripe.Dispute;
+    const chargeId = typeof dispute.charge === "string" ? dispute.charge : dispute.charge?.id;
+    if (chargeId) {
+      const r = await reverseForDispute(stripe, chargeId, dispute.amount);
+      console.log("Dispute opened, creator share:", dispute.id, chargeId, JSON.stringify(r));
+    }
+    return new Response("ok", { status: 200 });
+  }
+  if (event.type === "charge.dispute.closed") {
+    const dispute = event.data.object as Stripe.Dispute;
+    const chargeId = typeof dispute.charge === "string" ? dispute.charge : dispute.charge?.id;
+    if (chargeId) {
+      const r = dispute.status === "won"
+        ? await returnForWonDispute(stripe, chargeId, dispute.id, dispute.amount)
+        : await reverseForDispute(stripe, chargeId, dispute.amount, true); // lost: make sure the share is reversed and our cut goes back
+      console.log("Dispute closed:", dispute.id, dispute.status, JSON.stringify(r));
+      // Won, but the money is not available to send back yet: non-2xx so Stripe re-sends this event later.
+      if (r.action === "retry_later") return new Response("Platform balance not ready, retry later.", { status: 503 });
+    }
+    return new Response("ok", { status: 200 });
   }
 
   // An abandoned prayer/meditation checkout: drop the unpaid pending request.
