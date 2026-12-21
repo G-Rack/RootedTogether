@@ -5,6 +5,7 @@ import { membershipEmail } from "./email.ts";
 import { ensureGuestBuyer, sendGuestAccessEmail } from "../_shared/guest.ts";
 import {
   reconcileFeeGap,
+  waitForStripeFee,
   reverseForRefund,
   reverseForDispute,
   returnForWonDispute,
@@ -136,6 +137,19 @@ Deno.serve(async (req: Request) => {
       }
       console.log("Service request paid:", serviceRequestId);
       if (servicePaymentIntentId) {
+        // Stripe adds its card fee a moment after the payment, so record the real fee once it is there.
+        runInBackground(
+          waitForStripeFee(stripe, servicePaymentIntentId).then(async (fee) => {
+            if (fee <= 0) return;
+            const { error: feeError } = await supabase
+              .from("service_requests")
+              .update({ stripe_fee_cents: fee })
+              .eq("id", serviceRequestId)
+              .or("stripe_fee_cents.is.null,stripe_fee_cents.eq.0");
+            if (feeError) console.error("Recording Stripe fee failed (service):", serviceRequestId, feeError);
+            else console.log("Stripe fee recorded (service):", serviceRequestId, fee);
+          }),
+        );
         // Recover any card-fee shortfall from the creator's transfer (international / conversion cards).
         runInBackground(
           reconcileFeeGap(stripe, servicePaymentIntentId).then((gap) =>
@@ -254,6 +268,19 @@ Deno.serve(async (req: Request) => {
 
     // Recover any card-fee shortfall (international / conversion cards) from the creator's transfer.
     if (paymentIntentId && session.payment_status === "paid") {
+      // Stripe adds its card fee a moment after the payment, so record the real fee once it is there.
+      runInBackground(
+        waitForStripeFee(stripe, paymentIntentId).then(async (fee) => {
+          if (fee <= 0) return;
+          const { error: feeError } = await supabase
+            .from("offering_purchases")
+            .update({ stripe_fee_cents: fee })
+            .eq("stripe_checkout_session_id", session.id)
+            .or("stripe_fee_cents.is.null,stripe_fee_cents.eq.0");
+          if (feeError) console.error("Recording Stripe fee failed:", session.id, feeError);
+          else console.log("Stripe fee recorded:", session.id, fee);
+        }),
+      );
       runInBackground(
         reconcileFeeGap(stripe, paymentIntentId).then((gap) =>
           console.log("Fee reconcile:", session.id, JSON.stringify(gap))

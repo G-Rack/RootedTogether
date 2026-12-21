@@ -114,6 +114,30 @@ async function waitForSettledCharge(stripe: any, paymentIntentId: string): Promi
   return { skip: "transfer or fee not attached yet (gave up after ~16s)" };
 }
 
+// Stripe's real card fee for a payment, in cents. Stripe attaches it a second or two AFTER the payment
+// succeeds, so wait for it (reading it too early gave 0). Works for any charge, not only destination charges.
+// Returns 0 if it never shows up or on any error (it is only used for bookkeeping, never for moving money).
+export async function waitForStripeFee(stripe: any, paymentIntentId: string): Promise<number> {
+  try {
+    for (let i = 0; i < 8; i++) {
+      const pi = await stripe.paymentIntents.retrieve(paymentIntentId, {
+        expand: ["latest_charge.balance_transaction"],
+      });
+      const ch = pi.latest_charge;
+      const bt = ch && typeof ch !== "string" ? ch.balance_transaction : null;
+      if (bt && typeof bt !== "string") {
+        return (bt.fee_details || [])
+          .filter((d: any) => d.type === "stripe_fee")
+          .reduce((sum: number, d: any) => sum + d.amount, 0);
+      }
+      await sleep(2000);
+    }
+  } catch (e) {
+    console.error("waitForStripeFee failed:", paymentIntentId, e);
+  }
+  return 0;
+}
+
 export async function reconcileFeeGap(stripe: any, paymentIntentId: string): Promise<SettlementResult> {
   try {
     const settled = await waitForSettledCharge(stripe, paymentIntentId);
