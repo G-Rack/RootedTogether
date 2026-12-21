@@ -78,7 +78,7 @@ export default function SignedOutHome({
             Find guidance, teaching and encouragement rooted in faith.
           </h1>
           <p style={{ margin: '20px 0 0', maxWidth: 560, fontSize: 18, lineHeight: 1.6, color: '#6F5846' }}>
-            Courses, ebooks, audiobooks, routines and 1:1 calls from Spiritual Mothers, Pastors and Leaders. Browse freely, and make a free account when you are ready to get something.
+            Courses, ebooks, audiobooks, meditations, routines and 1:1 calls from Spiritual Mothers, Pastors and Leaders. Browse freely, and make a free account when you are ready to get something.
           </p>
 
           <form

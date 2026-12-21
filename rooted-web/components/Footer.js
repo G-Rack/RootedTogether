@@ -38,6 +38,7 @@ export default function Footer() {
           <Link href="/?type=course" style={{ fontSize: 13.5 }}>Courses</Link>
           <Link href="/?type=ebook" style={{ fontSize: 13.5 }}>Ebooks</Link>
           <Link href="/?type=audio" style={{ fontSize: 13.5 }}>Audiobooks</Link>
+          <Link href="/?type=meditation" style={{ fontSize: 13.5 }}>Meditations</Link>
           <Link href="/?type=routine" style={{ fontSize: 13.5 }}>Daily Routines</Link>
           <Link href="/?type=call" style={{ fontSize: 13.5 }}>1:1 Calls</Link>
           <Link href="/?type=bundle" style={{ fontSize: 13.5 }}>Bundles</Link>

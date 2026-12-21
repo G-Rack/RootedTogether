@@ -16,7 +16,7 @@ const playfair = Playfair_Display({ subsets: ['latin'], weight: ['500', '600', '
 const SITE_URL = 'https://www.rootedtogether.club'; // rootedtogether.club sends visitors here
 const SITE_TITLE = 'Rooted Together: Faith-based courses, ebooks and guidance';
 const SITE_DESCRIPTION =
-  'Courses, ebooks, audiobooks, routines and 1:1 calls from Spiritual Mothers, Pastors and Leaders. Free to join, and free on iPhone and Android.';
+  'Courses, ebooks, audiobooks, meditations, routines and 1:1 calls from Spiritual Mothers, Pastors and Leaders. Free to join, and free on iPhone and Android.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

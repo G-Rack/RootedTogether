@@ -51,6 +51,17 @@ export const OFFERING_TYPES = [
     dot: '#8C6A4A',
   },
   {
+    key: 'meditation',
+    label: 'Meditation',
+    plural: 'Meditations',
+    blurb: 'Guided prayer and scripture meditations to listen to, one calm session at a time.',
+    accept: '.mp3,.m4a,.wav,.aac',
+    fileHint: 'your audio files',
+    tint: '#E8CDA8',
+    ink: '#2E1B10',
+    dot: '#8C6A4A',
+  },
+  {
     key: 'template',
     retired: true,
     label: 'Template',
@@ -98,6 +109,10 @@ export const OFFERING_TYPES = [
 // Types shown in marketplace menus and filters. Retired types are hidden there,
 // but offerings that already exist still show under "All" and open normally.
 export const BROWSE_TYPES = OFFERING_TYPES.filter((t) => !t.retired);
+
+// Audiobooks and meditations are both "audio" offerings: tracks in the private
+// audio bucket, played in the audiobook player. Use this instead of comparing to 'audio'.
+export const isAudioType = (type) => type === 'audio' || type === 'meditation';
 
 export const OFFERING_TYPE_KEYS = OFFERING_TYPES.map((t) => t.key);
 

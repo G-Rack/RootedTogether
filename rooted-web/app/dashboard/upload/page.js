@@ -7,7 +7,7 @@ import { useSession } from '@/components/SessionProvider';
 import { coverUrl, uploadCover, uploadContentFile } from '@/lib/storage';
 import { discountPercent } from '@/lib/discount';
 import { OFFERING_TYPE_LABELS } from '@/lib/roles';
-import { OFFERING_TYPE_KEYS, OFFERING_TYPE_BY_KEY } from '@/lib/offeringTypes';
+import { OFFERING_TYPE_KEYS, OFFERING_TYPE_BY_KEY, isAudioType } from '@/lib/offeringTypes';
 import { fetchLessons, deleteLesson } from '@/lib/lessons';
 import { fetchPayoutsEnabled, setPendingPublish } from '@/lib/payouts';
 import CoverImage from '@/components/CoverImage';
@@ -44,6 +44,10 @@ const EXAMPLE_TEXT = {
   audio: {
     title: 'The Quiet Hour: A Prayer Audiobook',
     description: 'Seven short chapters of guided prayer to slow down, release the day, and rest. Best listened to with headphones.',
+  },
+  meditation: {
+    title: 'Evening Peace: Ten Minute Meditations',
+    description: 'Short guided meditations on scripture to slow your breathing, quiet your thoughts, and rest in God’s presence. Best with headphones.',
   },
   template: {
     title: 'Small Group Leader Kit',
@@ -130,7 +134,7 @@ function UploadPageInner() {
       setCalendlyUrl(o.calendly_url || '');
       setCallDuration(o.call_duration_minutes ? String(o.call_duration_minutes) : '30');
       setIsFreeForFamily(o.is_free_for_family);
-      if (o.type === 'audio') {
+      if (isAudioType(o.type)) {
         const audioRows = lessonRows.filter((l) => l.kind === 'audio');
         if (audioRows.length > 0) setTracks(audioRows.map(trackFromRow));
       }
@@ -180,7 +184,7 @@ function UploadPageInner() {
   };
 
   const lessonsUploading = (type === 'course' && lessons.some((l) => l.status === 'uploading'))
-    || (type === 'audio' && tracks.some((t) => t.status === 'uploading'));
+    || (isAudioType(type) && tracks.some((t) => t.status === 'uploading'));
 
   const save = async (status) => {
     setError('');
@@ -188,15 +192,15 @@ function UploadPageInner() {
       setError('Give it a title first.');
       return;
     }
-    if (type === 'audio') {
+    if (isAudioType(type)) {
       if (tracks.some((t) => t.status === 'uploading')) {
-        setError('A chapter is still uploading — wait for it to finish before saving.');
+        setError('An audio file is still uploading — wait for it to finish before saving.');
         return;
       }
       if (status === 'published') {
         const hasAudio = tracks.some((x) => x.id);
         if (!hasAudio && !contentUrl) {
-          setError('Add at least one chapter with an audio file before you publish.');
+          setError(type === 'meditation' ? 'Add at least one meditation with an audio file before you publish.' : 'Add at least one chapter with an audio file before you publish.');
           return;
         }
         if (hasAudio) {
@@ -347,8 +351,8 @@ function UploadPageInner() {
       setRemovedLessons([]);
     }
 
-    if (type === 'audio') {
-      // Attach the chapters to this audiobook in their current order.
+    if (isAudioType(type)) {
+      // Attach the chapters to this audiobook or meditation set in their current order.
       const filledTracks = tracks.filter((t) => t.id);
       const trackResults = await Promise.all(
         filledTracks.map((t, i) =>
@@ -360,7 +364,7 @@ function UploadPageInner() {
       );
       if (trackResults.some((r) => r.error)) {
         setBusy(false);
-        setError('The audiobook saved, but some chapters couldn’t be attached — please try saving again.');
+        setError(`The ${type === 'meditation' ? 'meditation set' : 'audiobook'} saved, but some ${type === 'meditation' ? 'meditations' : 'chapters'} couldn’t be attached — please try saving again.`);
         return;
       }
       // Chapters the creator removed: delete them and their audio files.
@@ -561,7 +565,7 @@ function UploadPageInner() {
               />
             </div>
           </div>
-        ) : type === 'audio' ? (
+        ) : isAudioType(type) ? (
           <>
             {contentUrl && !tracks.some((t) => t.id) && (
               <div className="muted" style={{ fontSize: 12.5 }}>
@@ -574,6 +578,7 @@ function UploadPageInner() {
               tracks={tracks}
               setTracks={setTracks}
               setRemoved={setRemovedTracks}
+              type={type}
             />
           </>
         ) : type === 'course' ? (

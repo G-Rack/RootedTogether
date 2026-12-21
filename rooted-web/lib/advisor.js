@@ -44,7 +44,7 @@ export const QUESTIONS = [
     options: [
       { value: 'video', label: 'Short videos', sub: 'Watch and listen', icon: 'play' },
       { value: 'reading', label: 'Reading at my own pace', sub: 'Ebooks, guides and journeys', icon: 'book' },
-      { value: 'audio', label: 'Listening', sub: 'Audiobooks for a walk, a drive or bedtime', icon: 'headphones' },
+      { value: 'audio', label: 'Listening', sub: 'Audiobooks and meditations for a walk, a drive or bedtime', icon: 'headphones' },
       { value: 'person', label: 'Talking with a real person', sub: 'A one-to-one call', icon: 'chat' },
     ],
   },
@@ -98,7 +98,7 @@ export function deliverable(o) {
 
 export function format(o) {
   if (o.type === 'call') return 'person';
-  if (o.type === 'audio') return 'audio';
+  if (o.type === 'audio' || o.type === 'meditation') return 'audio';
   return (o.ready_video_lessons || 0) > 0 ? 'video' : 'reading';
 }
 
@@ -114,7 +114,7 @@ export function scoreOffering(o, a) {
   else if (t.needs.includes(a.need)) s += 6;
   if (t.helps.includes(a.help)) s += 4;
   if (a.help === 'talk' && o.type === 'call') s += 4;
-  if (t.learn.includes(a.learn) || (a.learn === 'audio' && o.type === 'audio')) s += 4;
+  if (t.learn.includes(a.learn) || (a.learn === 'audio' && (o.type === 'audio' || o.type === 'meditation'))) s += 4;
   if (a.learn === 'person' && o.type === 'call') s += 3;
   if (t.time.includes(a.time)) s += 2;
   if (t.who.includes(a.who)) s += 3;

@@ -40,7 +40,9 @@ function writeSaved(offeringId, value) {
   } catch { /* private mode etc. — resume just won't work */ }
 }
 
-export default function AudiobookPlayer({ offeringId, owned, onLoaded }) {
+export default function AudiobookPlayer({ offeringId, owned, onLoaded, type }) {
+  const unit = type === 'meditation' ? 'meditation' : 'chapter';
+  const Unit = unit === 'meditation' ? 'Meditation' : 'Chapter';
   const [tracks, setTracks] = useState(null);
   const [current, setCurrent] = useState(0);
   const [src, setSrc] = useState('');
@@ -91,7 +93,7 @@ export default function AudiobookPlayer({ offeringId, owned, onLoaded }) {
     let active = true;
     audioSignedUrl(currentPath)
       .then((url) => { if (active) { setError(''); setSrc(url); } })
-      .catch(() => { if (active) setError('Couldn’t load that chapter — please try again.'); });
+      .catch(() => { if (active) setError(`Couldn’t load that ${unit} — please try again.`); });
     return () => { active = false; };
   }, [currentId, currentPath]);
 
@@ -152,19 +154,19 @@ export default function AudiobookPlayer({ offeringId, owned, onLoaded }) {
         {owned ? 'Listen' : 'What’s inside'}
       </div>
       <div className="muted" style={{ fontSize: 12.5, marginBottom: 12 }}>
-        {tracks.length} chapter{tracks.length === 1 ? '' : 's'}
+        {tracks.length} {unit}{tracks.length === 1 ? '' : 's'}
         {owned && total ? ` · ${formatTotalDuration(total)}` : ''}
-        {!owned ? ' — unlocked after you get this audiobook.' : ''}
+        {!owned ? ` — unlocked after you get this ${type === 'meditation' ? 'meditation' : 'audiobook'}.` : ''}
       </div>
       {error && <div className="error-banner" style={{ marginBottom: 10 }}>{error}</div>}
 
       {owned && (
         <div className="card" style={{ padding: 18, marginBottom: 12 }}>
           <div className="muted" style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-            Chapter {current + 1} of {tracks.length}
+            {Unit} {current + 1} of {tracks.length}
           </div>
           <div className="serif" style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)', margin: '4px 0 12px' }}>
-            {track.title || `Chapter ${current + 1}`}
+            {track.title || `${Unit} ${current + 1}`}
           </div>
           <audio
             ref={audioRef}
@@ -177,14 +179,14 @@ export default function AudiobookPlayer({ offeringId, owned, onLoaded }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={onEnded}
-            onError={() => { if (src) setError('That chapter stopped loading — reload the page and try again.'); }}
+            onError={() => { if (src) setError(`That ${unit} stopped loading — reload the page and try again.`); }}
             style={{ width: '100%', display: 'block' }}
           />
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-            <button type="button" style={{ ...circleBtn, opacity: current === 0 ? 0.4 : 1 }} disabled={current === 0} onClick={() => select(current - 1, playing)} aria-label="Previous chapter">
+            <button type="button" style={{ ...circleBtn, opacity: current === 0 ? 0.4 : 1 }} disabled={current === 0} onClick={() => select(current - 1, playing)} aria-label={`Previous ${unit}`}>
               <Icon d="M19 20L9 12l10-8v16zM5 19V5" />
             </button>
-            <button type="button" style={{ ...circleBtn, opacity: current === tracks.length - 1 ? 0.4 : 1 }} disabled={current === tracks.length - 1} onClick={() => select(current + 1, playing)} aria-label="Next chapter">
+            <button type="button" style={{ ...circleBtn, opacity: current === tracks.length - 1 ? 0.4 : 1 }} disabled={current === tracks.length - 1} onClick={() => select(current + 1, playing)} aria-label={`Next ${unit}`}>
               <Icon d="M5 4l10 8-10 8V4zM19 5v14" />
             </button>
             <div style={{ flex: 1 }} />
@@ -200,7 +202,7 @@ export default function AudiobookPlayer({ offeringId, owned, onLoaded }) {
               </select>
             </label>
           </div>
-          {owned && !src && !error && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Loading chapter…</div>}
+          {owned && !src && !error && <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Loading {unit}…</div>}
         </div>
       )}
 
@@ -226,7 +228,7 @@ export default function AudiobookPlayer({ offeringId, owned, onLoaded }) {
                 {i + 1}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{t.title || `Chapter ${i + 1}`}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{t.title || `${Unit} ${i + 1}`}</div>
                 {owned && t.duration_seconds ? (
                   <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>{formatDuration(t.duration_seconds)}</div>
                 ) : null}

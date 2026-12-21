@@ -52,7 +52,10 @@ const iconBtn = {
   color: 'var(--brown)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
 };
 
-export default function AudiobookTracksEditor({ session, tracks, setTracks, setRemoved }) {
+export default function AudiobookTracksEditor({ session, tracks, setTracks, setRemoved, type }) {
+  const isMed = type === 'meditation';
+  const unit = isMed ? 'meditation' : 'chapter';
+  const Unit = isMed ? 'Meditation' : 'Chapter';
   const inputRefs = useRef({});
 
   const update = (key, patch) => setTracks((list) => list.map((t) => (t.key === key ? { ...t, ...patch } : t)));
@@ -69,14 +72,14 @@ export default function AudiobookTracksEditor({ session, tracks, setTracks, setR
     const dropped = tracks.slice(n);
     if (dropped.some((t) => t.status === 'uploading')) return;
     const hasContent = dropped.some((t) => t.id || t.title.trim());
-    if (hasContent && !window.confirm(`Remove the last ${dropped.length} chapter${dropped.length === 1 ? '' : 's'}? Their audio files will be deleted when you save.`)) return;
+    if (hasContent && !window.confirm(`Remove the last ${dropped.length} ${unit}${dropped.length === 1 ? '' : 's'}? Their audio files will be deleted when you save.`)) return;
     dropped.forEach((t) => { if (t.id) setRemoved((r) => [...r, t.id]); });
     setTracks(tracks.slice(0, n));
   };
 
   const removeTrack = (track) => {
     if (tracks.length <= 1 || track.status === 'uploading') return;
-    if ((track.id || track.title.trim()) && !window.confirm('Remove this chapter? Its audio file will be deleted when you save.')) return;
+    if ((track.id || track.title.trim()) && !window.confirm(`Remove this ${unit}? Its audio file will be deleted when you save.`)) return;
     if (track.id) setRemoved((r) => [...r, track.id]);
     setTracks((list) => list.filter((t) => t.key !== track.key));
   };
@@ -122,17 +125,17 @@ export default function AudiobookTracksEditor({ session, tracks, setTracks, setR
 
   return (
     <div>
-      <label className="field-label">Audiobook content</label>
+      <label className="field-label">{isMed ? 'Meditation content' : 'Audiobook content'}</label>
       <div className="card" style={{ padding: 16, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700 }}>How many chapters are in this audiobook?</div>
+          <div style={{ fontSize: 13.5, fontWeight: 700 }}>{isMed ? 'How many meditations are in this set?' : 'How many chapters are in this audiobook?'}</div>
           <div className="muted" style={{ fontSize: 12 }}>
-            Each chapter is one audio file with its own title.
+            Each {unit} is one audio file with its own title.
             {totalSeconds ? ` ${formatTotalDuration(totalSeconds)} so far.` : ' You can change this any time.'}
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button type="button" style={iconBtn} onClick={() => setCount(tracks.length - 1)} disabled={tracks.length <= 1} aria-label="Fewer chapters">−</button>
+          <button type="button" style={iconBtn} onClick={() => setCount(tracks.length - 1)} disabled={tracks.length <= 1} aria-label={`Fewer ${unit}s`}>−</button>
           <input
             className="input-field"
             type="number"
@@ -141,9 +144,9 @@ export default function AudiobookTracksEditor({ session, tracks, setTracks, setR
             value={tracks.length}
             onChange={(e) => setCount(e.target.value)}
             style={{ width: 70, textAlign: 'center' }}
-            aria-label="Number of chapters"
+            aria-label={`Number of ${unit}s`}
           />
-          <button type="button" style={iconBtn} onClick={() => setCount(tracks.length + 1)} disabled={tracks.length >= MAX_TRACKS} aria-label="More chapters">+</button>
+          <button type="button" style={iconBtn} onClick={() => setCount(tracks.length + 1)} disabled={tracks.length >= MAX_TRACKS} aria-label={`More ${unit}s`}>+</button>
         </div>
       </div>
 
@@ -153,21 +156,21 @@ export default function AudiobookTracksEditor({ session, tracks, setTracks, setR
           return (
             <div key={track.key} className="card" style={{ padding: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-                <div className="serif" style={{ fontSize: 15, fontWeight: 700, color: 'var(--brown)', flex: 1 }}>Chapter {index + 1}</div>
+                <div className="serif" style={{ fontSize: 15, fontWeight: 700, color: 'var(--brown)', flex: 1 }}>{Unit} {index + 1}</div>
                 <button type="button" style={iconBtn} onClick={() => move(index, -1)} disabled={index === 0 || busy} aria-label="Move up"><Arrow dir="up" /></button>
                 <button type="button" style={iconBtn} onClick={() => move(index, 1)} disabled={index === tracks.length - 1 || busy} aria-label="Move down"><Arrow dir="down" /></button>
                 {tracks.length > 1 && (
-                  <button type="button" style={{ ...iconBtn, color: 'var(--error-text, #8A3B2F)' }} onClick={() => removeTrack(track)} disabled={busy} aria-label="Remove chapter">×</button>
+                  <button type="button" style={{ ...iconBtn, color: 'var(--error-text, #8A3B2F)' }} onClick={() => removeTrack(track)} disabled={busy} aria-label={`Remove ${unit}`}>×</button>
                 )}
               </div>
 
-              <label className="field-label">Chapter title</label>
+              <label className="field-label">{Unit} title</label>
               <input
                 className="input-field"
                 value={track.title}
                 maxLength={200}
                 onChange={(e) => update(track.key, { title: e.target.value })}
-                placeholder="e.g. Chapter 1 — Letting go"
+                placeholder={isMed ? 'e.g. Evening release — 10 minutes' : 'e.g. Chapter 1 — Letting go'}
                 style={{ marginBottom: 12 }}
               />
 
@@ -221,7 +224,7 @@ export default function AudiobookTracksEditor({ session, tracks, setTracks, setR
         })}
       </div>
       <div className="muted" style={{ fontSize: 11.5, marginTop: 8 }}>
-        Buyers listen in the page, chapter by chapter, and pick up where they left off. MP3, M4A, WAV or AAC, up to 250 MB each. The audio is private to buyers — never listed publicly.
+        Buyers listen in the page, {isMed ? 'one meditation at a time' : 'chapter by chapter'}, and pick up where they left off. MP3, M4A, WAV or AAC, up to 250 MB each. The audio is private to buyers — never listed publicly.
       </div>
     </div>
   );

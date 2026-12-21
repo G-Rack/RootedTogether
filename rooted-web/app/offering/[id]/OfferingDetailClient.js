@@ -15,6 +15,7 @@ import StarRating from '@/components/StarRating';
 import ShareButtons from '@/components/ShareButtons';
 import CourseLessonsViewer from '@/components/CourseLessonsViewer';
 import AudiobookPlayer from '@/components/AudiobookPlayer';
+import { isAudioType } from '@/lib/offeringTypes';
 import CoverImage from '@/components/CoverImage';
 import AuthGateModal from '@/components/AuthGateModal';
 import SaleTag from '@/components/SaleTag';
@@ -419,7 +420,7 @@ export default function OfferingDetailClient({ initialOffering = null, initialCr
         setNotice('Your download has started.');
       } else {
         setNotice(courseLessonCount > 0
-          ? (offering.type === 'audio' ? 'Added to your library — press play below to start listening.' : 'Added to your library — your lessons are below.')
+          ? (isAudioType(offering.type) ? 'Added to your library — press play below to start listening.' : 'Added to your library — your lessons are below.')
           : 'Added to your library — the creator has not attached a file yet.');
       }
       return;
@@ -600,7 +601,7 @@ export default function OfferingDetailClient({ initialOffering = null, initialCr
                 One moment…
               </div>
             ) : alreadyOwned ? (
-              offering.type === 'audio' && courseLessonCount > 0 && !contentUrl ? (
+              isAudioType(offering.type) && courseLessonCount > 0 && !contentUrl ? (
                 <a href="#audiobook-player" className="btn btn-primary">Listen now</a>
               ) : !isCall && contentUrl ? (
                 isFreeItem ? (
@@ -797,9 +798,10 @@ export default function OfferingDetailClient({ initialOffering = null, initialCr
             />
           )}
 
-          {offering.type === 'audio' && (
+          {isAudioType(offering.type) && (
             <AudiobookPlayer
               offeringId={offering.id}
+              type={offering.type}
               owned={alreadyOwned || isOwnerOfOffering}
               onLoaded={setCourseLessonCount}
             />
@@ -812,7 +814,7 @@ export default function OfferingDetailClient({ initialOffering = null, initialCr
                   You own this. <a href={contentUrl} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>Open it here →</a>
                 </>
               ) : courseLessonCount > 0 ? (
-                offering.type === 'audio' ? 'You own this — press play above to start listening.' : 'You own this — your lessons are listed above.'
+                isAudioType(offering.type) ? 'You own this — press play above to start listening.' : 'You own this — your lessons are listed above.'
               ) : (
                 'You own this — the creator hasn’t attached content yet.'
               )}
@@ -992,7 +994,7 @@ function FeatureList({ isCall, offering }) {
       ]
     : [
         'Instant access after purchase',
-        offering.type === 'course' ? 'Self-paced — go at your own speed' : offering.type === 'audio' ? 'Listen anywhere, at your own pace' : 'Yours to keep, no expiration',
+        offering.type === 'course' ? 'Self-paced — go at your own speed' : isAudioType(offering.type) ? 'Listen anywhere, at your own pace' : 'Yours to keep, no expiration',
       ];
 
   return (

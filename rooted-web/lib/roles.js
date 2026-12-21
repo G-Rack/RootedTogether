@@ -29,6 +29,7 @@ export const OFFERING_TYPE_LABELS = {
   call: '1:1 Call',
   printable: 'Printable',
   audio: 'Audiobook',
+  meditation: 'Meditation',
   template: 'Template',
   bundle: 'Bundle',
 };

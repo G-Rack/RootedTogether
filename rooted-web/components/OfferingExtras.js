@@ -34,7 +34,7 @@ export function whatYouGetItems(offering, summary) {
   const items = [];
   const type = offering.type;
   const n = Number(summary?.lesson_count) || 0;
-  if (type === 'course' || type === 'audio') {
+  if (type === 'course' || type === 'audio' || type === 'meditation') {
     if (n > 0) {
       const parts = [];
       if (summary.video_count > 0) parts.push(plural(summary.video_count, 'video lesson'));
@@ -47,7 +47,7 @@ export function whatYouGetItems(offering, summary) {
     if (n > 0) {
       const formats = [];
       if (summary.video_count > 0) formats.push('Video');
-      if (summary.audio_count > 0 || type === 'audio') formats.push('Audio');
+      if (summary.audio_count > 0 || type === 'audio' || type === 'meditation') formats.push('Audio');
       if (summary.pdf_count > 0) formats.push('Text');
       if (formats.length) items.push(`Format: ${formats.join(' and ')}`);
     }
